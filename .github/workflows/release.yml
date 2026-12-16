@@ -6,6 +6,10 @@ on:
         description: Release tag
         required: true
         default: v0.1.0
+      repair_initial_release:
+        description: Replace the initial v0.1.0 artifacts during setup
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -24,7 +28,11 @@ jobs:
       - name: Validate version
         env:
           VERSION: ${{ inputs.version }}
-        run: '[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "VITE_VERSION=${VERSION#v}" >> "$GITHUB_ENV"
+          echo "VITE_VERSION_FULL=${VERSION#v}" >> "$GITHUB_ENV"
+          printf '%s' "${VERSION#v}" > public/version
       - run: pnpm install --frozen-lockfile
       - name: Test, typecheck and build
         env:
@@ -66,5 +74,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
           COMMIT: ${{ github.sha }}
+          REPAIR: ${{ inputs.repair_initial_release }}
         run: |
-          gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Initial OperaGram web client release.'
+          if [ "$REPAIR" = true ]; then
+            test "$VERSION" = v0.1.0
+            gh release view "$VERSION" --json author --jq .author.login | grep -Fx 'github-actions[bot]'
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/$VERSION" -f sha="$COMMIT" -F force=true > /dev/null
+            gh release upload "$VERSION" release/* --clobber
+            gh release edit "$VERSION" --target "$COMMIT"
+          else
+            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Initial OperaGram web client release.'
+          fi
