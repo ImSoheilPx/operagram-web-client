@@ -36,9 +36,13 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           mkdir -p release
-          cp -a public/assets dist/assets
-          cp LICENSE dist/LICENSE
-          tar -czf "release/operagram-web-client-$VERSION.tar.gz" -C dist .
+          mkdir site
+          cp -a public/. site/
+          cp -a dist/. site/
+          cp LICENSE site/LICENSE
+          test -f site/site.webmanifest
+          test -f site/assets/img/logo_512.png
+          tar -czf "release/operagram-web-client-$VERSION.tar.gz" -C site .
           cd release
           sha256sum *.tar.gz > SHA256SUMS
       - uses: actions/upload-artifact@v4
