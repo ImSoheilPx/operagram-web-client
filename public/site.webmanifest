@@ -1,7 +1,8 @@
 {
     "name": "OperaGram Web",
     "short_name": "OperaGram Web",
-    "id": "/k/",
+    "id": "/",
+    "scope_extensions": [{"type": "origin", "origin": "https://operagram.nightwolf.shop"}],
     "start_url": "./",
     "scope": "./",
     "description": "OperaGram is a self-hosted messaging app.",

@@ -12,10 +12,9 @@ type WebManifest = {
 };
 
 const EXPECTED_SCOPE_EXTENSIONS = [
-  {type: 'origin', origin: 'https://t.me'},
-  {type: 'origin', origin: 'https://telegram.me'}
+  {type: 'origin', origin: 'https://operagram.nightwolf.shop'}
 ];
-const EXPECTED_MANIFEST_ID = 'https://web.telegram.org/k/';
+const EXPECTED_MANIFEST_ID = 'https://operaweb.nightwolf.shop/';
 
 const manifests = [
   'site.webmanifest',
@@ -26,9 +25,9 @@ const manifests = [
 }));
 
 describe('PWA web manifests', () => {
-  test.each(manifests)('$fileName has a stable identity and Telegram link scopes', ({manifest}) => {
-    expect(manifest.id).toBe('/k/');
-    expect(new URL(manifest.id, 'https://web.telegram.org/').href).toBe(EXPECTED_MANIFEST_ID);
+  test.each(manifests)('$fileName has a stable identity and OperaGram link scopes', ({manifest}) => {
+    expect(manifest.id).toBe('/');
+    expect(new URL(manifest.id, 'https://operaweb.nightwolf.shop/').href).toBe(EXPECTED_MANIFEST_ID);
     expect(manifest.start_url).toBe('./');
     expect(manifest.scope).toBe('./');
     expect(manifest.scope_extensions).toEqual(EXPECTED_SCOPE_EXTENSIONS);

@@ -18,6 +18,8 @@ import {registerInlineCrypto} from './inlineCrypto';
 // nothing at all.
 
 registerInlineCrypto();
+beforeAll(() => vi.stubEnv('VITE_MTPROTO_HAS_HTTP', '1'));
+afterAll(() => vi.unstubAllEnvs());
 
 // * a socket as the networker sees it: `send` returns nothing (MTTransport)
 // * and the answer arrives later through `onTransportData`, cf. tcpObfuscated
