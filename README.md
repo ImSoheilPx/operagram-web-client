@@ -12,7 +12,7 @@ App links use `oprag://`; official Telegram links continue to use `tg://`.
 
 Run the **Build and release** workflow from the Actions tab with version `v0.1.0`. GitHub Actions compiles the application and publishes the release only after the build succeeds.
 
-Use Node.js 24 and the pnpm version pinned in `package.json`. Run `pnpm install --frozen-lockfile`, then `pnpm run build`. The build runs tests and type checking. Serve `dist/` and `public/assets/` over HTTPS. The default backend is `operagram.nightwolf.shop` over secure WebSocket.
+Use Node.js 24 and the pnpm version pinned in `package.json`. Run `pnpm install --frozen-lockfile`, then `pnpm run build`. The build runs tests and type checking. For deployment, copy `public/` into a staging directory, then copy `dist/` over it so the freshly built files take precedence. Serve that complete directory over HTTPS. The release archive already contains this merged directory. The default backend is `operagram.nightwolf.shop` over secure WebSocket.
 
 ## License
 
