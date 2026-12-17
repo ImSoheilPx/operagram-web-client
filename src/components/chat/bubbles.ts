@@ -12480,8 +12480,13 @@ export default class ChatBubbles {
         (
           replyTo?._ === 'messageReplyStoryHeader' || (
             message.reply_to_mid &&
-            message.reply_to_mid !== this.chat.threadId &&
-            message.reply_to_mid !== replyTo?.reply_to_top_id
+            (message.reply_to_mid !== replyTo?.reply_to_top_id || (
+              // * a reply to the message that opened its thread renders no quote only when the chat
+              // * actually shows thread context (inside a thread, a forum's all-messages view, a
+              // * botforum). A plain megagroup has none, and the server sends reply_to_top_id for
+              // * every reply there (the root a first reply opens) — the quote must render.
+              !this.chat.threadId && !this.chat.isAllMessagesForum && !this.chat.isBotforum
+            ))
           ) || replyTo?.reply_from
         ) &&
         (!this.chat.isAllMessagesForum && !this.chat.isBotforum || this.chat.type === ChatType.Logs || (replyTo as MessageReplyHeader.messageReplyHeader).reply_to_top_id)
