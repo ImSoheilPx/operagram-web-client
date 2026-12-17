@@ -82,7 +82,7 @@ const peerStories = (peerId: PeerId, stories: StoryItem[], max_read_id?: number)
 describe('the link to a story', () => {
   it('is the username\'s at once, while the server is asked for its own, which is given after', async() => {
     const {manager, sent} = withServer(() => ({_: 'exportedStoryLink', link: 'https://t.me/named/s/5?from=server'}));
-    expect(manager.getStoryLink(named, 5)).toBe('https://t.me/named/s/5');
+    expect(manager.getStoryLink(named, 5)).toBe('https://operagram.nightwolf.shop/named/s/5');
     expect(sent).toEqual([{method: 'stories.exportStoryLink', params: {peer: {_: 'inputPeer', peerId: named}, id: 5}}]);
 
     await vi.waitFor(() => expect(manager.getStoryLink(named, 5)).toBe('https://t.me/named/s/5?from=server'));
@@ -95,7 +95,7 @@ describe('the link to a story', () => {
     await vi.waitFor(() => expect(manager.getStoryLink(named, 5)).toBe('https://t.me/named/s/5?from=server'));
 
     peers.set(named, {...peers.get(named), username: 'renamed'} as User.user);
-    expect(manager.getStoryLink(named, 5)).toBe('https://t.me/renamed/s/5');
+    expect(manager.getStoryLink(named, 5)).toBe('https://operagram.nightwolf.shop/renamed/s/5');
     await vi.waitFor(() => expect(manager.getStoryLink(named, 5)).toBe('https://t.me/renamed/s/5?from=server'));
     expect(sent.length).toBe(2);
   });
