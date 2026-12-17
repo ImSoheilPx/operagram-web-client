@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {ChatRights} from '@appManagers/appChatsManager';
 import flatten from '@helpers/array/flatten';
 import rootScope from '@lib/rootScope';
@@ -211,7 +212,7 @@ export default async function showForwardPopup(
     const mid = peerIdMids[fromPeerIdStr as any as number][0];
     username ??= await managers.appPeersManager.getPeerUsername(fromPeerId);
     const msgId = getServerMessageId(mid);
-    let url = 'https://t.me/';
+    let url = OPERAGRAM_PUBLIC_LINK_PREFIX;
     if(username) {
       url += username + '/' + msgId;
       if(videoTimestamp !== undefined) {

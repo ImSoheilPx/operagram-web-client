@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX, OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {Component, For, JSX, Show} from 'solid-js';
 import {makeDateFromTimestamp} from '@helpers/date/makeDateFromTimestamp';
 import formatDuration from '@helpers/formatDuration';
@@ -301,7 +302,7 @@ const adminLogsMap: {[Key in ChannelAdminLogEventAction['_']]: MapCallback<Key>}
       Content: () => {
         const anchor = (() => {
           if(!action.new_value) return;
-          const link = `t.me/${action.new_value}`;
+          const link = `${OPERAGRAM_PUBLIC_LINK_LABEL}${action.new_value}`;
           const anchor = wrapTelegramUrlToAnchor(link);
           anchor.textContent = link;
           return anchor;
@@ -324,7 +325,7 @@ const adminLogsMap: {[Key in ChannelAdminLogEventAction['_']]: MapCallback<Key>}
                 <Reply
                   colorPeerId={peerId}
                   title={i18n('AdminRecentActions.PreviousLink')}
-                  text={`https://t.me/${action.prev_value}`}
+                  text={`${OPERAGRAM_PUBLIC_LINK_PREFIX}${action.prev_value}`}
                 />
               </Show>
             </MinimalBubbleMessageContent>
@@ -338,10 +339,10 @@ const adminLogsMap: {[Key in ChannelAdminLogEventAction['_']]: MapCallback<Key>}
           const previousLabel = I18n.format('AdminRecentActions.PreviousLink', true);
           const lines = [`${I18n.format(key, true, [peerTitle])} [${dateText}]`];
           if(action.new_value) {
-            lines.push(`https://t.me/${action.new_value}`);
+            lines.push(`${OPERAGRAM_PUBLIC_LINK_PREFIX}${action.new_value}`);
           }
           if(action.prev_value) {
-            lines.push(`${previousLabel}: https://t.me/${action.prev_value}`);
+            lines.push(`${previousLabel}: ${OPERAGRAM_PUBLIC_LINK_PREFIX}${action.prev_value}`);
           }
           return lines;
         }

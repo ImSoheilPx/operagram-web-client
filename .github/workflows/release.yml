@@ -37,6 +37,7 @@ jobs:
       - name: Test, typecheck and build
         env:
           VITE_OPERAGRAM_SERVER: operagram.nightwolf.shop
+          VITE_OPERAGRAM_EMBEDDED: 'true'
           NODE_OPTIONS: --max-old-space-size=10000
         run: pnpm run build
       - name: Package website

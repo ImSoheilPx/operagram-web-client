@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createEffect, createMemo, createSignal, on, onCleanup, onMount, Show, untrack, useContext} from 'solid-js';
 import PopupElement, {createPopup, PopupContext} from '@components/popups/indexTsx';
 import PromoSlide, {getGiftDetails} from '@components/premium/promoSlide';
@@ -279,7 +280,7 @@ function PremiumContent(props: {
         // * a period with no link of its own goes through the Premium bot, told where the user came from
         hotReloadGuard.appImManager.openUsername({userName: premium_bot_username, startParam: props.source});
       } else if(premium_invoice_slug) {
-        hotReloadGuard.appImManager.openUrl('https://t.me/$' + premium_invoice_slug);
+        hotReloadGuard.appImManager.openUrl(OPERAGRAM_PUBLIC_LINK_PREFIX + '$' + premium_invoice_slug);
       }
     });
   };

@@ -1,12 +1,13 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {toastNew} from '@components/toast';
 import {copyTextToClipboard} from '@helpers/clipboard';
 
 /*
- * Copying the ways to reach a peer — its username, its t.me link, a phone number — each with the
+ * Copying the ways to reach a peer — its username, its public link, a phone number — each with the
  * toast that says what went to the clipboard.
  */
 
-export const T_ME = 'https://t.me/';
+export const T_ME = OPERAGRAM_PUBLIC_LINK_PREFIX;
 
 /** As `@username`. */
 export function copyUsername(username: string) {
@@ -14,7 +15,7 @@ export function copyUsername(username: string) {
   toastNew({langPackKey: 'UsernameCopied'});
 }
 
-/** `https://t.me/` and the path — a username, or a `+phone`. */
+/** The public base and the path — a username, or a `+phone`. */
 export function copyTmeLink(path: string) {
   copyTextToClipboard(T_ME + path);
   toastNew({langPackKey: 'LinkCopied'});

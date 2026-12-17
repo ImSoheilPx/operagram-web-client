@@ -1,6 +1,8 @@
 import {T_ME_PREFIXES} from '@appManagers/constants';
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 
 const TELEGRAM_LINK_HOSTS = ['t.me', 'telegram.me'];
+const PUBLIC_LINK_ORIGIN = new URL(OPERAGRAM_PUBLIC_LINK_PREFIX).origin;
 export const TELESCOPE_LINK_HOST = 'telesco.pe';
 
 /**
@@ -39,6 +41,10 @@ export function matchUrlHost(url: URL, hosts: string[]) {
  * tests `match?.prefix` instead of `match` treats every non-subdomain link as external.
  */
 export default function matchTelegramUrlHost(url: URL): {prefix?: string} | undefined {
+  // The self-hosted public endpoint is an exact origin, never an arbitrary subdomain.
+  if(url && url.origin === PUBLIC_LINK_ORIGIN && !url.username && !url.password) {
+    return {};
+  }
   const match = matchUrlHost(url, TELEGRAM_LINK_HOSTS);
   if(!match) {
     return;

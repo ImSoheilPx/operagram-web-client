@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {SITE_HASHTAGS} from '.';
 import buildURLHash from '@helpers/buildURLHash';
 import copy from '@helpers/object/copy';
@@ -800,7 +801,7 @@ export default function wrapRichText(text: string, options: WrapRichTextOptions 
         if(!options.noLinks && !hasUndrawnText(entities, nasty.i, endOffset)) {
           const username = fullEntityText.slice(1);
 
-          element = wrapTelegramUrlToAnchor('t.me/' + username);
+          element = wrapTelegramUrlToAnchor(OPERAGRAM_PUBLIC_LINK_LABEL + username);
           element.className = 'mention';
 
           // insertPart(entity, `<a class="mention" href="${contextUrl.replace('{1}', encodeURIComponent(username))}"${contextExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>`, '</a>');

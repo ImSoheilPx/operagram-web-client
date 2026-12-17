@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createMemo, createSignal, Index, JSX, Match, onMount, Show, Switch, untrack, useContext} from 'solid-js';
 import PopupElement, {createPopup, PopupContext} from './indexTsx';
 import {Peer, PaymentsUniqueStarGiftValueInfo, StarGift, StarGiftAttribute, StarGiftAttributeRarity} from '@layer';
@@ -933,7 +934,7 @@ export default function showStarGiftInfoPopup(options: {
     const handleShare = () => {
       const managers = bindManagersToSession(rootScope.managers);
       showSharingPicker2Popup().then(({peerId, threadId, monoforumThreadId}) => {
-        managers.appMessagesManager.sendText({peerId, threadId, replyToMonoforumPeerId: monoforumThreadId, text: 'https://t.me/nft/' + (gift as StarGift.starGiftUnique).slug});
+        managers.appMessagesManager.sendText({peerId, threadId, replyToMonoforumPeerId: monoforumThreadId, text: OPERAGRAM_PUBLIC_LINK_PREFIX + 'nft/' + (gift as StarGift.starGiftUnique).slug});
         hotReloadGuard.appImManager.setInnerPeer({peerId, threadId, monoforumThreadId});
         context.hide();
       });
@@ -1132,7 +1133,7 @@ export default function showStarGiftInfoPopup(options: {
                   icon: 'link',
                   text: 'CopyLink',
                   onClick: () => {
-                    copyTextToClipboard('https://t.me/nft/' + gift.slug);
+                    copyTextToClipboard(OPERAGRAM_PUBLIC_LINK_PREFIX + 'nft/' + gift.slug);
                     toastNew({langPackKey: 'LinkCopied'});
                   }
                 }

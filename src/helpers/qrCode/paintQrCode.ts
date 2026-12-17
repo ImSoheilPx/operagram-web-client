@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import pause from '@helpers/schedulers/pause';
 import textToSvgURL from '@helpers/textToSvgURL';
 
@@ -102,10 +103,10 @@ export async function paintQrCode(options: PaintQrOptions) {
 }
 
 /**
- * Builds the public `t.me/<username>` link encoded in a user's QR code (the
+ * Builds the public username link encoded in a user's QR code (the
  * "My QR code" popup). Kept beside `paintQrCode` so the QR callers share one
  * place for the link shape.
  */
 export function buildTelegramUserQrUrl(username: string) {
-  return `https://t.me/${username}`;
+  return `${OPERAGRAM_PUBLIC_LINK_PREFIX}${username}`;
 }

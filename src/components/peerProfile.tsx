@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {batch, children, createContext, createEffect, createMemo, createResource, createSignal, For, JSX, on, onCleanup, Show, untrack, useContext} from 'solid-js';
 import {render} from 'solid-js/web';
 import Badge from '@components/badge';
@@ -1119,7 +1120,7 @@ PeerProfile.Link = () => {
 
     const usernames = getPeerActiveUsernames(context.peer as Chat.channel);
     if(context.isTopic) {
-      let url = 't.me/';
+      let url = OPERAGRAM_PUBLIC_LINK_LABEL;
       const threadId = getServerMessageId(context.threadId);
       const username = usernames[0];
       if(username) {
@@ -1133,7 +1134,7 @@ PeerProfile.Link = () => {
 
     if(usernames.length) {
       return {
-        url: 't.me/' + usernames[0],
+        url: OPERAGRAM_PUBLIC_LINK_LABEL + usernames[0],
         username: usernames[0],
         also: getUsernamesAlso(context.peerId, context.peer as Chat.channel, usernames)
       };
@@ -1142,7 +1143,7 @@ PeerProfile.Link = () => {
     const exportedInvite = (context.fullPeer as ChatFull.channelFull)?.exported_invite;
     if(exportedInvite?._ === 'chatInviteExported') {
       return {
-        url: exportedInvite.link.slice(exportedInvite.link.indexOf('t.me/'))
+        url: exportedInvite.link.replace(/^https?:\/\//, '')
       };
     }
   });

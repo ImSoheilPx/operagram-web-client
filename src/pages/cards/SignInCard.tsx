@@ -379,7 +379,12 @@ export default function SignInCard(_props: {spec: Spec}) {
             size={120}
             element={
               <svg class={classNames(styles.logo, serverIconUrl && styles.logoCustom)} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
-                <image href={serverIconUrl || 'assets/img/logo_512.png'} width="160" height="160"/>
+                <image href={serverIconUrl || 'assets/img/logo_512.png'} width="160" height="160" onError={(event) => {
+                  const image = event.currentTarget;
+                  if(image.getAttribute('href') !== 'assets/img/logo_512.png') {
+                    image.setAttribute('href', 'assets/img/logo_512.png');
+                  }
+                }}/>
               </svg>
             }
           />

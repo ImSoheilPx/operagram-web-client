@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {batch, createEffect, createMemo, createResource, createSignal, For, on, onCleanup, Show, untrack} from 'solid-js';
 import PopupElement, {createPopup} from '@components/popups/indexTsx';
 import Button from '@components/buttonTsx';
@@ -188,7 +189,7 @@ function MyQrCodePopup(props: {
     if(own.enabled) return own.url();
     if(username()) return buildTelegramUserQrUrl(username());
     if(peerId.isUser()) return buildPhoneUrl(peer.phone ?? '');
-    return `https://t.me/c/${peerId.toChatId()}`;
+    return `${OPERAGRAM_PUBLIC_LINK_PREFIX}c/${peerId.toChatId()}`;
   });
 
   const caption = createMemo<Caption | undefined>(() => {

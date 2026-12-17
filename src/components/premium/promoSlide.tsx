@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createEffect, createSignal, For, JSX, onCleanup, Show} from 'solid-js';
 import {i18n} from '@lib/langPack';
 import {PREMIUM_FEATURES_COLORS, PremiumPromoFeature} from '@components/premium/featuresConfig';
@@ -229,7 +230,7 @@ function Heading(props: {
         return;
       }
 
-      const url = 'https://t.me/giftcode/' + gift.slug;
+      const url = OPERAGRAM_PUBLIC_LINK_PREFIX + 'giftcode/' + gift.slug;
       const inviteLink = new InviteLink({
         button: false,
         listenerSetter: props.data.listenerSetter,

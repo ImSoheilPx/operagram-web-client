@@ -28,7 +28,15 @@ describe('tab icon', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     localStorage.clear();
+  });
+
+  it('uses the page origin for icons in the deployed embedded build, as required by img-src self', async() => {
+    vi.stubEnv('VITE_OPERAGRAM_EMBEDDED', 'true');
+    const {getServerIconUrl} = await loadIdentity({name: 'OperaGram', description: '', hasIcon: true});
+    expect(new URL(getServerIconUrl()).origin).toBe(location.origin);
+    expect(new URL(getServerIconUrl()).pathname).toBe('/operagram/server-icon');
   });
 
   it('is the server icon when the server has one', async() => {

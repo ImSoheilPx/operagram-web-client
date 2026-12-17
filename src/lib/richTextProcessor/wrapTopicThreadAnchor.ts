@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import getServerMessageId from '@appManagers/utils/messageId/getServerMessageId';
 import wrapTelegramUrlToAnchor from '@lib/richTextProcessor/wrapTelegramUrlToAnchor';
 
@@ -9,7 +10,7 @@ type WrapTopicThreadAnchorArgs = {
 
 export default function wrapTopicThreadAnchor({peerId, threadId, lastMsgId}: WrapTopicThreadAnchorArgs) {
   return wrapTelegramUrlToAnchor(
-    't.me/c/' +
+    OPERAGRAM_PUBLIC_LINK_LABEL + 'c/' +
     peerId.toChatId() +
     (threadId ? '/' + getServerMessageId(threadId) : '') +
     (lastMsgId ? '/' + getServerMessageId(lastMsgId) : '')

@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {keepsKeyFromComposer, shouldPreserveKeyboardFocus} from '@helpers/dom/isKeyboardControl';
 import createFocusTrap, {FocusTrap} from '@helpers/dom/focusTrap';
 /* @refresh reload */
@@ -784,7 +785,7 @@ const StoryMediaArea = (props: {
     showNotCenteredTooltip({
       callback: () => {
         props.close(() => {
-          hotReloadGuard.appImManager.openUrl(`https://t.me/nft/${slug}`);
+          hotReloadGuard.appImManager.openUrl(`${OPERAGRAM_PUBLIC_LINK_PREFIX}nft/${slug}`);
         });
       },
       text: i18n('Story.ViewGift')

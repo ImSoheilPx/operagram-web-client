@@ -75,3 +75,7 @@ export const OPERAGRAM_RSA_EXPONENT = '010001';
  * and Android clients open from their settings.
  */
 export const OPERAGRAM_REPO_URL = 'https://github.com/ImSoheilPx/operagram-server';
+
+/** Public links are shared through the server host, independently of the web app host. */
+export const OPERAGRAM_PUBLIC_LINK_PREFIX = (import.meta.env.VITE_OPERAGRAM_PUBLIC_URL || 'https://operagram.nightwolf.shop').replace(/\/+$/, '') + '/';
+export const OPERAGRAM_PUBLIC_LINK_LABEL = OPERAGRAM_PUBLIC_LINK_PREFIX.replace(/^https?:\/\//, '');

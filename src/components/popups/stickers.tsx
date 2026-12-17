@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {AppStickersManager} from '@appManagers/appStickersManager';
 import type ChatInput from '@components/chat/input';
 import PopupElement, {createPopup, PopupContext} from '@components/popups/indexTsx';
@@ -279,7 +280,7 @@ export default function showStickersPopup(
         icon: 'copy',
         text: 'CopyLink',
         onClick: () => {
-          const prefix = `https://t.me/${isEmojis ? 'addemoji' : 'addstickers'}/`;
+          const prefix = `${OPERAGRAM_PUBLIC_LINK_PREFIX}${isEmojis ? 'addemoji' : 'addstickers'}/`;
           const text = rawSets.map((set) => prefix + set.set.short_name).join('\n');
           copyTextToClipboard(text);
         }

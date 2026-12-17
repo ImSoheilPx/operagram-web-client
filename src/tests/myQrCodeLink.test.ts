@@ -27,7 +27,7 @@ describe('qr own link', () => {
     expect(isPhonePublic(nobody, contacts)).toBe(false);
     expect(isPhonePublic(nobody, someone)).toBe(false);
     expect(isPhonePublic(undefined, all)).toBe(false);
-    expect(buildPhoneUrl('123')).toBe('https://t.me/+123');
+    expect(buildPhoneUrl('123')).toBe('https://operagram.nightwolf.shop/+123');
     expect(linkCaption('username', 'durov')).toEqual({text: '@DUROV', kind: 'username'});
     expect(linkCaption('phone', '123')).toEqual({text: '+123', kind: 'phone'});
   });
@@ -44,7 +44,7 @@ describe('qr own link', () => {
   });
 
   test('free link', () => {
-    expect(freeLink('https://t.me/a', 'x y')).toBe('https://t.me/a?free=x%20y');
-    expect(freeLink('https://t.me/a?b=1', 'x')).toBe('https://t.me/a?b=1&free=x');
+    expect(freeLink('https://operagram.nightwolf.shop/a', 'x y')).toBe('https://operagram.nightwolf.shop/a?free=x%20y');
+    expect(freeLink('https://operagram.nightwolf.shop/a?b=1', 'x')).toBe('https://operagram.nightwolf.shop/a?b=1&free=x');
   });
 });

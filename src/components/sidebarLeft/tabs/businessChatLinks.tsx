@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX, OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {createMemo, createResource, createSignal, For, JSX, Show} from 'solid-js';
 import confirmationPopup from '@components/confirmationPopup';
 import InputField from '@components/inputField';
@@ -304,8 +305,8 @@ function createSimpleLinksCaption(managers: AppManagers) {
   ), () => false) : false);
 
   const makeLink = (path: string) => {
-    const a = anchorCallback(() => copyLink('https://t.me/' + path));
-    a.textContent = 't.me/' + path;
+    const a = anchorCallback(() => copyLink(OPERAGRAM_PUBLIC_LINK_PREFIX + path));
+    a.textContent = OPERAGRAM_PUBLIC_LINK_LABEL + path;
     a.dir = 'ltr';
     return a;
   };

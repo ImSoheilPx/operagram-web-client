@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createEffect, createSignal, For, JSX, createMemo, onCleanup, untrack, createReaction, Show, Switch, Match} from 'solid-js';
 import {getOverlayRoot} from '@helpers/appWindow';
 import {Document, MessageMedia, Photo, StoryItem} from '@layer';
@@ -365,7 +366,7 @@ function StoriesAlbums(props: {
               text: 'CopyLink',
               onClick: async() => {
                 const username = await rootScope.managers.appPeersManager.getPeerUsername(props.peerId);
-                copyTextToClipboard(`https://t.me/${username}/a/${id}`);
+                copyTextToClipboard(`${OPERAGRAM_PUBLIC_LINK_PREFIX}${username}/a/${id}`);
                 toastNew({langPackKey: 'LinkCopied'});
               },
               verify: async() => {

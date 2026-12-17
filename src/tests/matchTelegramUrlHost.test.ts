@@ -13,6 +13,18 @@ afterEach(() => {
 });
 
 describe('matchTelegramUrlHost', () => {
+  test('handles only the exact OperaGram public origin', () => {
+    expect(matchTelegramUrlHost(new URL('https://operagram.nightwolf.shop/group/12'))).toEqual({});
+    for(const url of [
+      'https://operagram.nightwolf.shop.evil.com/group',
+      'https://evil.operagram.nightwolf.shop/group',
+      'https://user@operagram.nightwolf.shop/group',
+      'https://operagram.nightwolf.shop:8443/group',
+      'http://operagram.nightwolf.shop/group'
+    ]) {
+      expect(matchTelegramUrlHost(new URL(url))).toBeUndefined();
+    }
+  });
   test.each([
     ['https://t.me/durov', undefined],
     ['https://t.me', undefined],

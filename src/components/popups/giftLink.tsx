@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import PopupElement, {createPopup} from '@components/popups/indexTsx';
 import {PaymentsCheckedGiftCode} from '@layer';
 import renderImageFromUrl from '@helpers/dom/renderImageFromUrl';
@@ -58,7 +59,7 @@ export async function applyGiftCode(slug: string, button: HTMLElement, hide: () 
           anchorCallback(() => {
             simulateClickEvent(button.element);
             hide();
-            shareGiftLink('https://t.me/giftcode/' + slug);
+            shareGiftLink(OPERAGRAM_PUBLIC_LINK_PREFIX + 'giftcode/' + slug);
           })
         ],
         button
@@ -112,7 +113,7 @@ export default async function showGiftLinkPopup(
 
   const isUsed = !!giftCode.used_date;
   const titleLangKey: LangPackKey = isUsed ? 'BoostingUsedGiftLink' : 'BoostingGiftLink';
-  const url = isInChat && !isUsed ? '' : 'https://t.me/giftcode/' + slug;
+  const url = isInChat && !isUsed ? '' : OPERAGRAM_PUBLIC_LINK_PREFIX + 'giftcode/' + slug;
   const canUseLink = !isInChat && !isUsed;
 
   createPopup(() => {

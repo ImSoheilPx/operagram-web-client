@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createMemo, createSignal, For, Match, onMount, Show, Switch, untrack} from 'solid-js';
 import rootScope from '@lib/rootScope';
 import {PreloaderTsx} from '@components/putPreloader';
@@ -370,7 +371,7 @@ export function StarGiftsProfileTab(props: {
                 text: 'CopyLink',
                 onClick: async() => {
                   const username = await rootScope.managers.appPeersManager.getPeerUsername(props.peerId)
-                  copyTextToClipboard(`https://t.me/${username}/c/${id}`)
+                  copyTextToClipboard(`${OPERAGRAM_PUBLIC_LINK_PREFIX}${username}/c/${id}`)
                   toastNew({langPackKey: 'LinkCopied'})
                 },
                 verify: async() => {

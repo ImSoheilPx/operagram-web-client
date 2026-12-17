@@ -1,3 +1,4 @@
+import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import MediaHeader from '@components/mediaHeader';
 import styles from '@components/popups/createBot/createBot.module.scss';
 import PopupElement from '@components/popups/indexTsx';
@@ -209,7 +210,7 @@ const CreateBotPopup = (props: CreateBotPopupProps) => {
               key="CreateBot.Link"
               args={[
                 <span class={styles.linkInfoLink} dir="ltr">
-                  t.me/{fullUsername()}
+                  {OPERAGRAM_PUBLIC_LINK_LABEL}{fullUsername()}
                 </span>
               ]}
             />
