@@ -1,6 +1,5 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import pause from '@helpers/schedulers/pause';
-import textToSvgURL from '@helpers/textToSvgURL';
 
 /**
  * Builds a Telegram-styled QR canvas for `data` using the supplied palette.
@@ -21,7 +20,11 @@ export type PaintQrOptions = {
   background: string;
   /** Dot color — the "ink" of the QR code. */
   foreground: string;
-  /** Color used to tint the embedded Telegram logo. */
+  /**
+   * Color used to tint the embedded centre logo. Kept for callers (and for a
+   * future tintable/vector asset): the default OperaGram mark is a PNG raster
+   * carrying its own colours, so tinting is skipped for it.
+   */
   logoColor: string;
   /**
    * Device-pixel multiplier for the rendered QR bitmap. Defaults to the screen
@@ -40,35 +43,26 @@ export type PaintQrOptions = {
   QRCodeStylingCtor: any;
 };
 
-// The Telegram logo SVG is identical for a given tint every paint; fetch +
-// recolor + data-URL it once per colour instead of on every QR regenerate.
-const logoUrlCache = new Map<string, Promise<string>>();
-function getLogoUrl(logoColor: string): Promise<string> {
-  let url = logoUrlCache.get(logoColor);
-  if(!url) {
-    url = fetch('assets/img/logo_padded.svg')
-    .then((res) => res.text())
-    .then((text) => textToSvgURL(text.replace(/(fill:).+?(;)/, `$1${logoColor}$2`)));
-    logoUrlCache.set(logoColor, url);
-  }
-  return url;
-}
+// The centre mark is the OperaGram logo as a PNG raster: it carries its own
+// colours, so it is used as-is — no per-colour fetch + SVG fill-recolor (that
+// path only worked on a vector asset anyway; `logoColor` stays in the API for
+// a future tintable one).
+const QR_LOGO_URL = 'assets/img/qr_logo.png';
 
 export async function paintQrCode(options: PaintQrOptions) {
-  const {data, size, host, background, foreground, logoColor, pixelRatio = window.devicePixelRatio, QRCodeStylingCtor} = options;
-
-  const logoUrl = await getLogoUrl(logoColor);
+  const {data, size, host, background, foreground, pixelRatio = window.devicePixelRatio, QRCodeStylingCtor} = options;
 
   const qrCode = new QRCodeStylingCtor({
     width: size * pixelRatio,
     height: size * pixelRatio,
     data,
-    image: logoUrl,
+    image: QR_LOGO_URL,
     dotsOptions: {color: foreground, type: 'rounded'},
     cornersSquareOptions: {type: 'extra-rounded', color: foreground},
     imageOptions: {imageSize: 1, margin: 0},
     backgroundOptions: {color: background},
-    qrOptions: {errorCorrectionLevel: 'L'}
+    // the centre mark is large, so the code needs the highest redundancy
+    qrOptions: {errorCorrectionLevel: 'H'}
   });
 
   qrCode.append(host);
