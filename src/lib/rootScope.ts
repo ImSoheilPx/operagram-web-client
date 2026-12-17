@@ -278,6 +278,8 @@ export type BroadcastEvents = {
   'star_gift_list_update': {peerId: PeerId},
   'saved_music_update': {peerId: PeerId},
   'star_gift_upgrade': {gift: MyStarGift, savedId?: Long, fromMsgId?: number},
+  /** `updateStarGiftCraftFail` arrived: a gift craft the server could not finish (the gifts were burned) */
+  'star_gift_craft_failed': void,
 
   'insufficent_stars_for_message': {messageCount: number, requestId: number, invokeApiArgs: Parameters<ApiManager['invokeApi']>, reservedStars?: number};
 

@@ -907,7 +907,13 @@ function ChosenGiftPage(props: {
       });
     } catch(err) {
       setSending(false);
-      toastNew({langPackKey: 'Error.AnError'});
+      // * the stars payment goes through here without a popup (noShowIfStars), so the server's
+      // * refusal is only surfaced by this catch — the per-user cap gets its own message
+      toastNew({
+        langPackKey: (err as ApiError)?.type === 'STARGIFT_USER_LIMIT' ?
+          'StarGiftUserLimitReached' :
+          'Error.AnError'
+      });
       console.error('send gift error', err);
     }
   }

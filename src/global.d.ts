@@ -232,6 +232,8 @@ declare global {
     | 'PHONE_NUMBER_INVALID'
     | 'PARTICIPANT_ID_INVALID'
     | 'PREMIUM_ACCOUNT_REQUIRED'
+    // * the per-user purchase cap for a gift is reached (v0.1.2; was a generic STARGIFT_INVALID)
+    | 'STARGIFT_USER_LIMIT'
     | 'BOOST_NOT_MODIFIED'
     | 'PREMIUM_GIFTED_NOT_ALLOWED'
     | `FLOOD_WAIT_${number}`

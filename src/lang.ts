@@ -4688,6 +4688,10 @@ const lang = {
   'StarGiftWearStart': 'Start Wearing',
   'StarGiftLimitReached': 'You\'ve already sent **%d** of these gifts, and it\'s the limit.',
   'StarGiftLimitSent': 'You can send **%d** more.',
+  // * `updateStarGiftCraftFail`: a craft the server could not finish, the gifts burned (v0.1.2)
+  'StarGiftCraftFailed': 'Craft failed — unfortunately, the gifts were burned',
+  // * `STARGIFT_USER_LIMIT`: the per-user purchase cap for a gift is reached (v0.1.2)
+  'StarGiftUserLimitReached': 'You\'ve already bought the maximum allowed number of this gift',
   'StarGiftUpgradePriceTitle': 'Upgrade Cost',
   'StarGiftUpgradePriceSubtitle': 'Users who upgrade their gifts first get collectibles with lower numbers.',
   'StarGiftUpgradePriceAbout': 'Upgrade cost drops every minute.',

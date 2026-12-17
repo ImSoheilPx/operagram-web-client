@@ -143,6 +143,11 @@ export default class AppGiftsManager extends AppManager {
           }
         }
       },
+      // * the server could not finish a gift craft (the gifts were burned): it carries no fields,
+      // * so there is nothing to apply — the UI just tells the user it happened
+      updateStarGiftCraftFail: () => {
+        this.rootScope.dispatchEvent('star_gift_craft_failed', undefined);
+      },
       updateUserEmojiStatus: (upd) => {
         if(upd.user_id !== this.rootScope.myId) return;
 

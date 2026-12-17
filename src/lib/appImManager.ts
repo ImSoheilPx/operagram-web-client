@@ -642,6 +642,10 @@ export class AppImManager extends EventListenerBase<{
       });
     });
 
+    rootScope.addEventListener('star_gift_craft_failed', () => {
+      toastNew({langPackKey: 'StarGiftCraftFailed'});
+    });
+
     rootScope.addEventListener('file_speed_limited', ({increaseTimes, isUpload}) => {
       const {hide} = showChatToast({
         icon: 'premium_speed_filled',
