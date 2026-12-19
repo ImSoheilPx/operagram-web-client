@@ -10,8 +10,13 @@ describe('paintQrCode', () => {
       text: async() => '<svg style="fill:#000;"></svg>'
     })));
 
+    let capturedOptions: any = null;
     class QRCodeStylingStub {
       public _canvasDrawingPromise = Promise.resolve();
+
+      constructor(options: any) {
+        capturedOptions = options;
+      }
 
       public append(host: HTMLElement) {
         host.append(document.createElement('canvas'));
@@ -31,5 +36,11 @@ describe('paintQrCode', () => {
 
     expect(result.canvas).toBeInstanceOf(HTMLCanvasElement);
     expect(result.canvas.parentElement).toBe(host);
+
+    // The centre logo must stay small enough for the code to remain scannable:
+    // a full-size overlay (imageSize 1) made every QR unreadable.
+    expect(capturedOptions.imageOptions.imageSize).toBeLessThanOrEqual(0.3);
+    expect(capturedOptions.imageOptions.hideBackgroundDots).toBe(true);
+    expect(capturedOptions.qrOptions.errorCorrectionLevel).toBe('H');
   });
 });

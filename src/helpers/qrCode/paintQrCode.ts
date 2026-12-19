@@ -59,9 +59,12 @@ export async function paintQrCode(options: PaintQrOptions) {
     image: QR_LOGO_URL,
     dotsOptions: {color: foreground, type: 'rounded'},
     cornersSquareOptions: {type: 'extra-rounded', color: foreground},
-    imageOptions: {imageSize: 1, margin: 0},
+    // The logo must stay small — it consumes error-correction capacity. At
+    // imageSize 1 it covered the whole code and nothing could scan it. A
+    // quarter of the side with background dots hidden around it keeps the
+    // code readable at errorCorrectionLevel H.
+    imageOptions: {imageSize: 0.24, margin: 4, hideBackgroundDots: true},
     backgroundOptions: {color: background},
-    // the centre mark is large, so the code needs the highest redundancy
     qrOptions: {errorCorrectionLevel: 'H'}
   });
 
