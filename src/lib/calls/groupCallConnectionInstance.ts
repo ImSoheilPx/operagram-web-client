@@ -495,9 +495,11 @@ export default class GroupCallConnectionInstance extends CallConnectionInstanceB
     const data = this.parseConnectionData(update.params.data);
 
     data.audio ??= groupCall.connections.main.description.audio;
-    const audio = localSdp.media.find((section) => section.mediaType === 'audio');
-    if(!data.audio && audio) {
-      data.audio = getLegacyGroupCallAudio(audio);
+    if(!data.audio) {
+      const offeredAudio = localSdp.media.find((section) => section.mediaType === 'audio');
+      if(offeredAudio) {
+        data.audio = getLegacyGroupCallAudio(offeredAudio);
+      }
     }
     description.setData(data);
     filterServerCodecs(mainChannels, data);
