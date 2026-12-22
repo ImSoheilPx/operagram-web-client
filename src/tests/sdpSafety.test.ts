@@ -10,6 +10,8 @@ import {describe, expect, it} from 'vitest';
 import {isSdpSafeConnectionData, isSdpSafeContents, isSdpSafeSourceGroups} from '@lib/calls/helpers/sdpSafety';
 import {ConferenceEntry} from '@lib/calls/localConferenceDescription';
 import {SDPBuilder} from '@lib/calls/sdpBuilder';
+import {getLegacyGroupCallAudio} from '@lib/calls/helpers/filterServerCodecs';
+import {parseSdp} from '@lib/calls/sdp/utils';
 
 const content = (over: any = {}) => ({
   type: 'audio',
@@ -79,6 +81,29 @@ it('keeps RTCP multiplexing in a group-call answer from an older SFU', () => {
   const sdp = new SDPBuilder().addHeader('1', ['0']).addSsrcEntry(entry, data, true).finalize();
   expect(sdp).toContain('a=group:BUNDLE 0');
   expect(sdp).toContain('a=rtcp-mux\r\n');
+});
+
+it('answers the offered Opus stream when the group-call server omits audio', () => {
+  const offer = parseSdp([
+    'v=0',
+    'o=- 1 2 IN IP4 127.0.0.1',
+    's=-',
+    't=0 0',
+    'm=audio 9 UDP/TLS/RTP/SAVPF 111 63',
+    'a=mid:0',
+    'a=sendonly',
+    'a=rtpmap:111 opus/48000/2',
+    'a=rtpmap:63 red/48000/2',
+    ''
+  ].join('\r\n'));
+  const data = connectionData({audio: undefined});
+  const entry = new ConferenceEntry('0', 'audio');
+  entry.setDirection('sendonly');
+  data.audio = getLegacyGroupCallAudio(offer.media[0]);
+  const answer = new SDPBuilder().addHeader('1', ['0']).addSsrcEntry(entry, data, true).finalize();
+  expect(answer).toContain('m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n');
+  expect(answer).toContain('a=recvonly\r\n');
+  expect(answer).toContain('a=rtpmap:111 opus/48000/2\r\n');
 });
 
 describe('isSdpSafeContents (1-on-1 NegotiateChannels)', () => {

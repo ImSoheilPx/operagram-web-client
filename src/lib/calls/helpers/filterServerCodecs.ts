@@ -1,9 +1,20 @@
 import forEachReverse from '@helpers/array/forEachReverse';
 import SDPMediaSection from '@lib/calls/sdp/mediaSection';
-import {UpdateGroupCallConnectionData, Codec} from '@lib/calls/types';
+import {AudioCodec, UpdateGroupCallConnectionData, Codec} from '@lib/calls/types';
 import {logger} from '@lib/logger';
 
 const log = logger('SDP');
+
+export function getLegacyGroupCallAudio(section: SDPMediaSection): AudioCodec {
+  // OperaGram's earlier SFU answers omit audio and forward Opus on PT 111.
+  if(!section.attributes.get('rtpmap').lines.some((line) => /^111 opus\/48000\/2$/i.test(line))) {
+    throw new Error('Group call response did not negotiate a supported audio codec');
+  }
+  return {
+    'payload-types': [{id: 111, name: 'opus', clockrate: 48000, channels: 2}],
+    'rtp-hdrexts': []
+  };
+}
 
 export default function filterServerCodecs(mainChannels: SDPMediaSection[], data: UpdateGroupCallConnectionData) {
   // ! Need to filter server's extmap for Firefox

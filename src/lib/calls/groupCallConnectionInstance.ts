@@ -4,7 +4,7 @@ import {GroupCallConnectionType, JoinGroupCallJsonPayload} from '@appManagers/ap
 import {AppManagers} from '@lib/managers';
 import CallConnectionInstanceBase, {CallConnectionInstanceOptions} from '@lib/calls/callConnectionInstanceBase';
 import GroupCallInstance from '@lib/calls/groupCallInstance';
-import filterServerCodecs from '@lib/calls/helpers/filterServerCodecs';
+import filterServerCodecs, {getLegacyGroupCallAudio} from '@lib/calls/helpers/filterServerCodecs';
 import fixLocalOffer from '@lib/calls/helpers/fixLocalOffer';
 import processMediaSection from '@lib/calls/helpers/processMediaSection';
 import {getUnsafeConnectionDataReason} from '@lib/calls/helpers/sdpSafety';
@@ -494,7 +494,11 @@ export default class GroupCallConnectionInstance extends CallConnectionInstanceB
 
     const data = this.parseConnectionData(update.params.data);
 
-    data.audio = data.audio || groupCall.connections.main.description.audio;
+    data.audio ??= groupCall.connections.main.description.audio;
+    const audio = localSdp.media.find((section) => section.mediaType === 'audio');
+    if(!data.audio && audio) {
+      data.audio = getLegacyGroupCallAudio(audio);
+    }
     description.setData(data);
     filterServerCodecs(mainChannels, data);
 
@@ -528,7 +532,7 @@ export default class GroupCallConnectionInstance extends CallConnectionInstanceB
     });
 
     if(isNewConnection) {
-        await this.invokeGroupCallConnection(localSdp, mainChannels, this.options);
+      await this.invokeGroupCallConnection(localSdp, mainChannels, this.options);
       this.clearE2eJoinSecrets();
     }
 
