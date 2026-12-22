@@ -5,7 +5,7 @@ on:
       version:
         description: Release tag
         required: true
-        default: v0.1.5
+        default: v0.1.6
       repair_initial_release:
         description: Replace the initial v0.1.0 artifacts during setup
         type: boolean
@@ -84,5 +84,5 @@ jobs:
             gh release upload "$VERSION" release/* --clobber
             gh release edit "$VERSION" --target "$COMMIT"
           else
-            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'OperaGram web client update: reply quotes render in plain megagroups, QR codes carry the OperaGram mark, and gift craft failures and purchase limits are reported properly.'
+            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Fix group call negotiation and update transparent OperaGram icons.'
           fi

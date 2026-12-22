@@ -190,7 +190,9 @@ export class SDPBuilder extends StringFromLineBuilder {
       `a=rtcp:${port} IN IP4 0.0.0.0`
     );
 
-    if(transport['rtcp-mux']) {
+    // Group calls use bundled WebRTC tracks. Older SFUs can omit the flag
+    // from their JSON even though their transport multiplexes RTP and RTCP.
+    if(!isApplication && transport['rtcp-mux'] !== false) {
       add('a=rtcp-mux');
     }
 

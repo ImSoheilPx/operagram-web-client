@@ -8,6 +8,8 @@
 
 import {describe, expect, it} from 'vitest';
 import {isSdpSafeConnectionData, isSdpSafeContents, isSdpSafeSourceGroups} from '@lib/calls/helpers/sdpSafety';
+import {ConferenceEntry} from '@lib/calls/localConferenceDescription';
+import {SDPBuilder} from '@lib/calls/sdpBuilder';
 
 const content = (over: any = {}) => ({
   type: 'audio',
@@ -68,6 +70,16 @@ const connectionData = (over: any = {}) => ({
 });
 
 const payloadType = (over: any = {}) => ({id: 111, name: 'opus', clockrate: 48000, ...over});
+
+it('keeps RTCP multiplexing in a group-call answer from an older SFU', () => {
+  const data = connectionData({transport: transport({'rtcp-mux': undefined})});
+  if(!isSdpSafeConnectionData(data)) throw new Error('Expected a valid connection answer');
+  const entry = new ConferenceEntry('0', 'audio');
+  entry.setDirection('sendrecv');
+  const sdp = new SDPBuilder().addHeader('1', ['0']).addSsrcEntry(entry, data, true).finalize();
+  expect(sdp).toContain('a=group:BUNDLE 0');
+  expect(sdp).toContain('a=rtcp-mux\r\n');
+});
 
 describe('isSdpSafeContents (1-on-1 NegotiateChannels)', () => {
   it('accepts a normal contents list', () => {
