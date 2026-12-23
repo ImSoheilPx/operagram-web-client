@@ -1,5 +1,5 @@
 import {IS_SAFARI} from '@environment/userAgent';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import {Chat, InputGroupCall} from '@layer';
 import {getCurrentAccount} from '@lib/accounts/getCurrentAccount';
 

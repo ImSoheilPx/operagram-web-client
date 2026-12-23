@@ -7,7 +7,7 @@ import {
   Show
 } from 'solid-js';
 import {Portal} from 'solid-js/web';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import getPeerEditableUsername
 from '@appManagers/utils/peers/getPeerEditableUsername';
 import AvatarEdit, {AvatarEditPayload} from '@components/avatarEdit';

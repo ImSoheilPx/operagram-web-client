@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX, OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {createMemo, createResource, createSignal, For, JSX, Show} from 'solid-js';
-import {getServerLink, getServerLinkLabel} from '@helpers/owpengramLink';
+import {getServerLink, getServerLinkLabel} from '@config/operagram';
 import confirmationPopup from '@components/confirmationPopup';
 import InputField from '@components/inputField';
 import MediaHeader from '@components/mediaHeader';

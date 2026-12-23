@@ -3,7 +3,7 @@ import {PHONE_NUMBER_REG_EXP} from '.';
 import {MOUNT_CLASS_TO} from '@config/debug';
 import {normalizeUrlProtocol} from '@lib/richTextProcessor/matchUrlProtocol';
 import matchTelegramUrlHost, {matchUrlHost, TELESCOPE_LINK_HOST} from '@lib/richTextProcessor/matchTelegramUrlHost';
-import {isOwpgUrl} from '@helpers/owpengramLink';
+import {isOwpgUrl} from '@config/operagram';
 
 /** The links that ask to connect through a proxy: a browser cannot, so no handler opens them */
 export const PROXY_LINK_TYPES = ['proxy', 'socks'] as const;

@@ -14,7 +14,7 @@ import {
   getServerLinkPrefix,
   isServerLinkUrl,
   setOwpengramLinkHost
-} from '@helpers/owpengramLink';
+} from '@config/operagram';
 import matchTelegramUrlHost from '@lib/richTextProcessor/matchTelegramUrlHost';
 import wrapUrl from '@lib/richTextProcessor/wrapUrl';
 import parseEntities from '@lib/richTextProcessor/parseEntities';
@@ -68,7 +68,7 @@ describe('the link host of a me_url_prefix', () => {
   test('is known at once on the next start', async() => {
     localStorage.setItem('owpg_link_host', HOST);
     vi.resetModules();
-    const fresh = await import('@helpers/owpengramLink');
+    const fresh = await import('@config/operagram');
     expect(fresh.getServerLink('durov')).toBe('oprag://me.owpengram.org/durov');
     fresh.setOwpengramLinkHost('');
   });

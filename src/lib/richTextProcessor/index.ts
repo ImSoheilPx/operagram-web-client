@@ -37,7 +37,7 @@ export const ALPHA_NUMERIC_REG_EXP = '0-9\_' + ALPHA_CHARS_REG_EXP;
 export const DOMAIN_ADD_CHARS = '\u00b7';
 // Based on Regular Expression for URL validation by Diego Perini
 export const URL_ALPHANUMERIC_REG_EXP_PART = '[' + ALPHA_CHARS_REG_EXP + '0-9]';
-// * oprag:// - an OwpenGram server's link to one of its objects (@helpers/owpengramLink)
+// * oprag:// - an OwpenGram server's link to one of its objects (@config/operagram)
 export const URL_PROTOCOL_REG_EXP_PART = '((?:https?|ftp|oprag)://|mailto:)?';
 export const URL_REG_EXP = URL_PROTOCOL_REG_EXP_PART +
   // user:pass authentication

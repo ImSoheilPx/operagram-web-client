@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {Chat, StoryItem, User} from '@layer';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import getPeerActiveUsernames from '@appManagers/utils/peers/getPeerActiveUsernames';
 
 export function makeStoryLink(username: string, storyId: number) {

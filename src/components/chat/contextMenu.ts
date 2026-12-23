@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {MyDocument} from '@appManagers/appDocsManager';
-import {getServerLinkPrefix} from '@helpers/owpengramLink';
+import {getServerLinkPrefix} from '@config/operagram';
 import type Chat from '@components/chat/chat';
 import IS_TOUCH_SUPPORTED from '@environment/touchSupport';
 import Modes from '@config/modes';

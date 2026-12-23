@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX, OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {Component, For, JSX, Show} from 'solid-js';
-import {getServerLink, getServerLinkLabel} from '@helpers/owpengramLink';
+import {getServerLink, getServerLinkLabel} from '@config/operagram';
 import {makeDateFromTimestamp} from '@helpers/date/makeDateFromTimestamp';
 import formatDuration from '@helpers/formatDuration';
 import {I18nTsx} from '@helpers/solid/i18n';

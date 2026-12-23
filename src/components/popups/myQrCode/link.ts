@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {PrivacyRule} from '@layer';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import getPrivacyRulesDetails from '@appManagers/utils/privacy/getPrivacyRulesDetails';
 import PrivacyType from '@appManagers/utils/privacy/privacyType';
 import toHHMMSS from '@helpers/string/toHHMMSS';

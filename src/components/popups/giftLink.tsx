@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import PopupElement, {createPopup} from '@components/popups/indexTsx';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import {PaymentsCheckedGiftCode} from '@layer';
 import renderImageFromUrl from '@helpers/dom/renderImageFromUrl';
 import {LangPackKey, i18n} from '@lib/langPack';

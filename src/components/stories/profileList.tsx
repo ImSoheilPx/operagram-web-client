@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createEffect, createSignal, For, JSX, createMemo, onCleanup, untrack, createReaction, Show, Switch, Match} from 'solid-js';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import {getOverlayRoot} from '@helpers/appWindow';
 import {Document, MessageMedia, Photo, StoryItem} from '@layer';
 import wrapStoryGridItem from '@components/stories/gridItem';

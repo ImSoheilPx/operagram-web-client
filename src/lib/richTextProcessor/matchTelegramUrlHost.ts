@@ -1,5 +1,5 @@
 import {T_ME_PREFIXES} from '@appManagers/constants';
-import {isServerLinkUrl} from '@helpers/owpengramLink';
+import {isServerLinkUrl} from '@config/operagram';
 
 const TELEGRAM_LINK_HOSTS = ['t.me', 'telegram.me'];
 export const TELESCOPE_LINK_HOST = 'telesco.pe';

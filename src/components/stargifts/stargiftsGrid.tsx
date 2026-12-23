@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createMemo, For, onCleanup, onMount} from 'solid-js';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import {MyStarGift} from '@appManagers/appGiftsManager';
 import {StarsStar} from '@components/stars/starsAmount';
 import {AvatarNewTsx} from '@components/avatarNew';

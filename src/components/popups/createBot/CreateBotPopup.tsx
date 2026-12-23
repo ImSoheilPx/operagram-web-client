@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import MediaHeader from '@components/mediaHeader';
-import {getServerLinkLabel} from '@helpers/owpengramLink';
+import {getServerLinkLabel} from '@config/operagram';
 import styles from '@components/popups/createBot/createBot.module.scss';
 import PopupElement from '@components/popups/indexTsx';
 import Section from '@components/section';

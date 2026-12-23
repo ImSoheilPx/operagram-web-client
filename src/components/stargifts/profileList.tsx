@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import {createMemo, createSignal, For, Match, onMount, Show, Switch, untrack} from 'solid-js';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import rootScope from '@lib/rootScope';
 import {PreloaderTsx} from '@components/putPreloader';
 import showStarGiftInfoPopup from '@components/popups/starGiftInfo';

@@ -1,7 +1,7 @@
 import cancelEvent from '@helpers/dom/cancelEvent';
 import {attachClickEvent} from '@helpers/dom/clickEvent';
 import {copyTmeLink, copyUsername} from '@helpers/copyContact';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 
 export default function anchorCopy(options: Partial<{
   // href: string,

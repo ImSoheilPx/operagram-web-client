@@ -15,7 +15,6 @@ import wrapCustomEmoji from '@components/wrappers/customEmoji';
 import {makeMediaSize} from '@helpers/mediaSize';
 import ReplyMarkupLayout from '@components/chat/bubbleParts/replyMarkupLayout';
 import classNames from '@helpers/string/classNames';
-import openCreateManagedBot from '@components/popups/createBot/openCreateManagedBot';
 import confirmationPopup from '@components/confirmationPopup';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {
@@ -277,6 +276,7 @@ function getButtonTypeHandler({
             return;
           }
 
+          const {default: openCreateManagedBot} = await import('@components/popups/createBot/openCreateManagedBot');
           openCreateManagedBot({
             managerId,
             suggestedName: peerType.suggested_name,

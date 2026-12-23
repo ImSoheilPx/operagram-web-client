@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {ChatRights} from '@appManagers/appChatsManager';
-import {getServerLinkPrefix} from '@helpers/owpengramLink';
+import {getServerLinkPrefix} from '@config/operagram';
 import flatten from '@helpers/array/flatten';
 import rootScope from '@lib/rootScope';
 import {toastNew} from '@components/toast';

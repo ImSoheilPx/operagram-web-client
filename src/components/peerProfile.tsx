@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {batch, children, createContext, createEffect, createMemo, createResource, createSignal, For, JSX, on, onCleanup, Show, untrack, useContext} from 'solid-js';
-import {getServerLink, getServerLinkLabel} from '@helpers/owpengramLink';
+import {getServerLink, getServerLinkLabel} from '@config/operagram';
 import {render} from 'solid-js/web';
 import Badge from '@components/badge';
 import Section from '@components/section';

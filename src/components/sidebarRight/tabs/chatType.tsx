@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {Component, createSignal} from 'solid-js';
-import {getServerLinkPrefix} from '@helpers/owpengramLink';
+import {getServerLinkPrefix} from '@config/operagram';
 import {copyTextToClipboard} from '@helpers/clipboard';
 import {wrapSolidComponent} from '@helpers/solid/wrapSolidComponent';
 import {Chat, ChatFull, ExportedChatInvite} from '@layer';

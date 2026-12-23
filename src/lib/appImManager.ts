@@ -177,7 +177,7 @@ import {copyTextToClipboard} from '@helpers/clipboard';
 import showDatePickerPopup from '@components/popups/datePicker';
 import noop from '@helpers/noop';
 import {registerHotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
-import {applyServerConfigLinkHost} from '@helpers/owpengramLink';
+import {applyServerConfigLinkHost} from '@config/operagram';
 
 export type ChatSavedPosition = {
   /**
@@ -1598,7 +1598,7 @@ export class AppImManager extends EventListenerBase<{
   private handleAutologinDomains() {
     let appConfig: MTAppConfig, config: Config.config;
     rootScope.addEventListener('app_config', (_appConfig) => appConfig = _appConfig);
-    // * the config also names the server's link host, for the links the page builds (@helpers/owpengramLink)
+    // * the config also names the server's link host, for the links the page builds (@config/operagram)
     const onConfig = (_config: Config.config) => {
       config = _config;
       applyServerConfigLinkHost(_config);

@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import pause from '@helpers/schedulers/pause';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 
 /**
  * Builds a Telegram-styled QR canvas for `data` using the supplied palette.

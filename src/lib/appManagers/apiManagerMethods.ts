@@ -7,7 +7,7 @@ import rootScope from '@lib/rootScope';
 import {UserAuth} from '@appManagers/constants';
 import {MTMessage} from '@lib/mtproto/networker';
 import LIMIT_DEFAULTS from '@config/limitDefaults';
-import {applyServerConfigLinkHost} from '@helpers/owpengramLink';
+import {applyServerConfigLinkHost} from '@config/operagram';
 
 type HashResult = {
   hash: number,

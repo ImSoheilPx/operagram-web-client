@@ -1,6 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {AppStickersManager} from '@appManagers/appStickersManager';
-import {getServerLink} from '@helpers/owpengramLink';
+import {getServerLink} from '@config/operagram';
 import type ChatInput from '@components/chat/input';
 import PopupElement, {createPopup, PopupContext} from '@components/popups/indexTsx';
 import wrapSticker from '@components/wrappers/sticker';

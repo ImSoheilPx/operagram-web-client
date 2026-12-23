@@ -11,7 +11,7 @@ import IS_GROUP_CALL_SUPPORTED from '@environment/groupCallSupport';
 import {CONFERENCE_CALL_SLUG_REGEXP} from '@lib/calls/constants';
 import addAnchorListener, {listenForMaskedAnchorAuxClicks} from '@helpers/addAnchorListener';
 import wrapUrl, {PROXY_LINK_TYPES} from '@lib/richTextProcessor/wrapUrl';
-import {isServerLinkUrl} from '@helpers/owpengramLink';
+import {isServerLinkUrl} from '@config/operagram';
 import assumeType from '@helpers/assumeType';
 import findUpAttribute from '@helpers/dom/findUpAttribute';
 import findUpClassName from '@helpers/dom/findUpClassName';
@@ -57,7 +57,6 @@ import showBirthdayPopup, {saveMyBirthday} from '@components/popups/birthday';
 import {getStickerSetInputByShortName} from '@lib/appManagers/utils/stickers/getStickerSetInput';
 import {AppMyStoriesTab} from '@components/solidJsTabs/tabs';
 import showAddBotToChat from '@components/popups/addBotToChat';
-import openCreateManagedBot from '@components/popups/createBot/openCreateManagedBot';
 import {isJoinVoiceChatAnchor} from '@components/wrappers/joinVoiceChatAnchor';
 import getBotAddToChatScope from '@appManagers/utils/bots/getBotAddToChatScope';
 import parseBotAdminRights from '@appManagers/utils/bots/parseBotAdminRights';
@@ -1705,6 +1704,7 @@ export class InternalLinkProcessor {
       return;
     }
 
+    const {default: openCreateManagedBot} = await import('@components/popups/createBot/openCreateManagedBot');
     openCreateManagedBot({
       managerId: manager.id.toPeerId(false),
       suggestedName: link.name,
