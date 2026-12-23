@@ -1106,6 +1106,43 @@ describe('AppGroupCallsManager participant fetch generations and versions', () =
 });
 
 describe('AppGroupCallsManager.editParticipant acceptance boundary', () => {
+  it.each([
+    {name: 'confirmed unmute', flags: {self: true, can_self_unmute: true}, version: 3, accepted: true},
+    {name: 'admin mute', flags: {self: true, muted: true}, version: 3, accepted: false},
+    {name: 'stale unmute', flags: {self: true, can_self_unmute: true}, version: 1, accepted: false}
+  ])('reconciles an unchanged self-unmute against $name', async({flags, version, accepted}) => {
+    const manager = makeManager({apiResponse: buildUpdatesReply(null)});
+    const error = {type: 'GROUPCALL_NOT_MODIFIED'};
+    const participant = {
+      ...groupCallParticipant(42, 123, true),
+      pFlags: {self: true, can_self_unmute: true}
+    } as GroupCallParticipant;
+    const authoritative = {...participant, pFlags: flags} as GroupCallParticipant;
+    (manager as any).groupCalls.set('42', activeGroupCall('42', 'hash-42'));
+    (manager as any).participantVersions.set('42', 2);
+    (manager as any).apiManager.invokeApiSingle = vi.fn().mockRejectedValue(error);
+    (manager as any).apiManager.invokeApi = vi.fn().mockResolvedValue(
+      groupParticipantsPage([authoritative], '', 1, version)
+    );
+    const save = vi.spyOn(manager, 'saveApiParticipant');
+
+    const edit = manager.editParticipant('42', participant, {muted: false}, false);
+    if(accepted) {
+      await expect(edit).resolves.toBeUndefined();
+      expect(save).toHaveBeenCalledWith('42', authoritative);
+    } else {
+      await expect(edit).rejects.toBe(error);
+      expect(save).not.toHaveBeenCalled();
+    }
+    expect((manager as any).apiManager.invokeApi).toHaveBeenCalledWith('phone.getGroupParticipants', {
+      call: manager.getGroupCallInput('42'),
+      ids: [{_: 'inputPeerSelf'}],
+      sources: [],
+      offset: '',
+      limit: 1
+    });
+  });
+
   it('does not report an accepted mute RPC as rejected when local update processing fails', async() => {
     const reply = buildUpdatesReply(null);
     const processError = new Error('local update processing failed');

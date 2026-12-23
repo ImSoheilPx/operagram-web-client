@@ -5,7 +5,7 @@ on:
       version:
         description: Release tag
         required: true
-        default: v0.1.7
+        default: v0.1.8
       repair_initial_release:
         description: Replace the initial v0.1.0 artifacts during setup
         type: boolean
@@ -84,5 +84,5 @@ jobs:
             gh release upload "$VERSION" release/* --clobber
             gh release edit "$VERSION" --target "$COMMIT"
           else
-            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Negotiate Opus when older OperaGram servers omit audio and refresh the browser favicon.'
+            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Reconcile an unchanged microphone request with the authoritative group-call participant state.'
           fi

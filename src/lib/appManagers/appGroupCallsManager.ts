@@ -447,7 +447,35 @@ export class AppGroupCallsManager extends AppManager {
       video_paused: options.videoPaused,
       video_stopped: options.videoStopped,
       presentation_paused: options.presentationPaused
+    }).catch(async(error): Promise<Updates | undefined> => {
+      if(error?.type !== 'GROUPCALL_NOT_MODIFIED' || !participant.pFlags.self || options.muted === undefined ||
+         Object.keys(options).some((key) => key !== 'muted')) {
+        throw error;
+      }
+      const current = await this.apiManager.invokeApi('phone.getGroupParticipants', {
+        call: this.getGroupCallInput(groupCallId),
+        ids: [this.getJoinAsInputPeer(peerId)],
+        sources: [],
+        offset: '',
+        limit: 1
+      });
+      const row = current.participants.find((value) => getPeerId(value.peer) === participantPeerId);
+      if(!row || row.pFlags.left || row.pFlags.min ||
+         current.version < (this.participantVersions.get(groupCallId) ?? 0) ||
+         !!row.pFlags.muted !== options.muted ||
+         (!options.muted && !row.pFlags.can_self_unmute)) {
+        throw error;
+      }
+      this.processGroupCallParticipantsUpdate({
+        _: 'updateGroupCallParticipants',
+        call: this.getGroupCallInput(groupCallId),
+        participants: [row],
+        version: current.version
+      });
+      return undefined;
     });
+
+    if(!updates) return;
 
     // Publish a non-optimistic row only after the server accepts the mutation.
     if(!optimistic) {
