@@ -37,9 +37,17 @@ const App = {
   interclientBroadcastChannel: 'tgweb'
 };
 
-// * "Telegram WebK 2.2 (681)" - how the app names itself, in the main menu and under Settings
-export function getAppVersionText() {
-  return `OperaGram Web ${App.version}`;
+// * "OperaGram Web 2.3_O11 (685)" - how the app names itself under Settings and in Experimental
+// * (OperaGram: was "Telegram WebK 2.2 (681)", upstream's name). The "_O11" is our release
+// * (VITE_OPERAGRAM_RELEASE in .env), written after the upstream version as the desktop's
+// * "7.4.1_O11" is; a build without it (empty) shows the upstream version alone
+export function getAppVersionText(release = import.meta.env.VITE_OPERAGRAM_RELEASE) {
+  return `OperaGram Web ${getAppVersionWithRelease(release)}`;
+}
+
+// * "2.3_O11": the upstream version with our release, for every line that names the version
+export function getAppVersionWithRelease(release = import.meta.env.VITE_OPERAGRAM_RELEASE) {
+  return release ? `${App.version}_${release}` : App.version;
 }
 
 if(App.isMainDomain) { // use Webogram credentials then

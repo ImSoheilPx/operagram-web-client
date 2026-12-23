@@ -7,7 +7,8 @@ import {BotPreviewMedia, User, UsersUsers} from '@layer';
 import type {ReferenceContext} from '@lib/storages/references';
 import {getFloodWaitTime} from './utils/getFloodWaitTime';
 
-type InternalWebAppStorageKey = 'locationPermission' | 'deviceStorageUsed' | 'deviceStorageUsedKeys';
+// * inlineGeoPermission: the user let the bot's inline queries carry where they are (bot_inline_geo)
+type InternalWebAppStorageKey = 'locationPermission' | 'inlineGeoPermission' | 'deviceStorageUsed' | 'deviceStorageUsedKeys';
 const DEVICE_STORAGE_QUOTA_SIZE = 5 * 1024 * 1024; // 5 MB
 const DEVICE_STORAGE_QUOTA_KEYS = 10;
 
@@ -15,6 +16,8 @@ type CreateManagedBotArgs = {
   managerId: PeerId;
   botName: string;
   username: string;
+  // * the bot is made from a t.me/newbot link, not from a bot's button (bots.createBot's via_deeplink)
+  viaDeeplink?: boolean;
 };
 
 type CheckUsernameResult = 'available' | 'taken' | 'invalid' | 'error';
@@ -27,6 +30,8 @@ type CreateManagedBotResult = {
   waitTime: number;
 } | {
   status: 'error';
+  // * the server's error type: USERNAME_OCCUPIED, BOT_CREATE_LIMIT_EXCEEDED, MANAGER_PERMISSION_MISSING ...
+  error?: string;
 };
 
 export default class AppBotsManager extends AppManager {
@@ -253,12 +258,13 @@ export default class AppBotsManager extends AppManager {
     return res;
   }
 
-  public async createManagedBot({managerId, botName, username}: CreateManagedBotArgs): Promise<CreateManagedBotResult> {
+  public async createManagedBot({managerId, botName, username, viaDeeplink}: CreateManagedBotArgs): Promise<CreateManagedBotResult> {
     try {
       const user = await this.apiManager.invokeApi('bots.createBot', {
         manager_id: this.appUsersManager.getUserInput(managerId.toUserId()),
         name: botName,
-        username: username
+        username: username,
+        via_deeplink: viaDeeplink || undefined
       });
 
       if(user._ === 'userEmpty') return {status: 'error'};
@@ -275,7 +281,7 @@ export default class AppBotsManager extends AppManager {
         return {status: 'wait', waitTime: waitTimeResult.waitTime};
       }
 
-      return {status: 'error'};
+      return {status: 'error', error: error?.type};
     }
   }
 

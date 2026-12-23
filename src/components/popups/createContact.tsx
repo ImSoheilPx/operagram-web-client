@@ -8,6 +8,8 @@ import {formatPhoneNumber} from '@helpers/formatPhoneNumber';
 import {toastNew} from '@components/toast';
 import {i18n} from '@lib/langPack';
 import ListenerSetter from '@helpers/listenerSetter';
+import rootScope from '@lib/rootScope';
+import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
 
 // * `prefill`: a contact someone shared, the way tdesktop opens its AddContactBox from the message
 export default function showCreateContactPopup(prefill?: {
@@ -15,6 +17,9 @@ export default function showCreateContactPopup(prefill?: {
   lastName?: string,
   phone?: string
 }): void {
+  // * the popup works on the account it was opened on, even if another account becomes active
+  const sessionManagers = bindManagersToSession(rootScope.managers);
+
   function Inner() {
     const context = useContext(PopupContext);
     const middleware = untrack(() => context.middlewareHelper).get();
@@ -125,6 +130,7 @@ export default function showCreateContactPopup(prefill?: {
 
   createPopup(() => (
     <PopupElement
+      managers={sessionManagers}
       class="popup-create-contact"
       closable={false}
       old

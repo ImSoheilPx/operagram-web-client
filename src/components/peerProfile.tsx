@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {batch, children, createContext, createEffect, createMemo, createResource, createSignal, For, JSX, on, onCleanup, Show, untrack, useContext} from 'solid-js';
+import {getServerLink, getServerLinkLabel} from '@helpers/owpengramLink';
 import {render} from 'solid-js/web';
 import Badge from '@components/badge';
 import Section from '@components/section';
@@ -20,7 +21,9 @@ import pause from '@helpers/schedulers/pause';
 import classNames from '@helpers/string/classNames';
 import Row from '@components/rowTsx';
 import formatUserPhone from '@components/wrappers/formatUserPhone';
+import wrapCountryFlag, {ANONYMOUS_NUMBERS_ISO2, isAnonymousNumbersPhone} from '@components/wrappers/countryFlag';
 import {copyTextToClipboard} from '@helpers/clipboard';
+import {toastNew} from '@components/toast';
 import {copyPeerId, copyPhoneNumber, copyUsername} from '@helpers/copyContact';
 import safeWindowOpen from '@helpers/dom/safeWindowOpen';
 import anchorCopy from '@helpers/dom/anchorCopy';
@@ -289,6 +292,7 @@ const PeerProfile = (props: {
         <PeerProfile.BotMainApp />
         <PeerProfile.LinkedCommunity />
         <PeerProfile.BotVerification />
+        <PeerProfile.ManagedBot />
         <PeerProfile.BotPermissions />
         {props.searchSuperContainer}
       </div>
@@ -737,9 +741,12 @@ PeerProfile.Phone = () => {
       return;
     }
 
+    // * our own anonymous "+0" numbers are no Fragment's: none of its links or popups for them
+    const isAnonymousNumber = isAnonymousNumbersPhone(phone);
     return {
       phone,
-      isAnonymous: appConfig.fragment_prefixes?.some((prefix) => phone.startsWith(prefix)) ?? false,
+      isAnonymous: !isAnonymousNumber && (appConfig.fragment_prefixes?.some((prefix) => phone.startsWith(prefix)) ?? false),
+      isAnonymousNumber,
       formatted: formatUserPhone(phone)
     };
   });
@@ -780,7 +787,13 @@ PeerProfile.Phone = () => {
       >
         <Row.Icon icon="phone_filled" />
         {/* a phone number reads left to right in any language */}
-        <Row.Title><span dir="ltr">{phoneDetails().formatted}</span></Row.Title>
+        <Row.Title>
+          <span dir="ltr">{phoneDetails().formatted}</span>
+          <Show when={phoneDetails().isAnonymousNumber}>
+            {' '}
+            {wrapCountryFlag(ANONYMOUS_NUMBERS_ISO2)}
+          </Show>
+        </Row.Title>
         <Row.Subtitle>{i18n(phoneDetails().isAnonymous ? 'AnonymousNumber' : 'Phone')}</Row.Subtitle>
       </Row>
     </Show>
@@ -820,6 +833,40 @@ PeerProfile.Username = () => {
           getUsernamesAlso(context.peerId, context.peer as User.user, usernames()) || i18n('Username')
         }</Row.Subtitle>
         <PeerProfile.QrButton />
+      </Row>
+    </Show>
+  );
+};
+
+// * OwpenGram: the account's own login email, next to the username as the mobile apps show it.
+// * Only on the owner's own profile: the server sends owpengram_login_email to the account itself only
+PeerProfile.OwnEmail = () => {
+  const context = useContext(PeerProfileContext);
+  const {i18n, rootScope} = useHotReloadGuard();
+  const appConfig = useAppConfig();
+
+  const email = createMemo(() => context.peerId === rootScope.myId ? appConfig.owpengram_login_email : undefined);
+
+  const copyEmail = () => {
+    copyTextToClipboard(email());
+    toastNew({langPackKey: 'TextCopied'});
+  };
+
+  return (
+    <Show when={email()}>
+      <Row
+        clickable={copyEmail}
+        contextMenu={{
+          buttons: [{
+            icon: 'copy',
+            text: 'Copy',
+            onClick: copyEmail
+          }]
+        }}
+      >
+        <Row.Icon icon="email_filled" />
+        <Row.Title><span dir="ltr">{email()}</span></Row.Title>
+        <Row.Subtitle>{i18n('ContactDetails.Email')}</Row.Subtitle>
       </Row>
     </Show>
   );
@@ -1112,44 +1159,43 @@ PeerProfile.Link = () => {
   const context = useContext(PeerProfileContext);
   const {i18n, I18n, toast, showMyQrCodePopup} = useHotReloadGuard();
 
-  // `username` only where the link is the bare username one — a topic's link is not
-  const toFill = createMemo<Partial<{url: string, username: string, also: JSX.Element}>>(() => {
+  // `username` only where the link is the bare username one — a topic's link is not;
+  // `url` is the link as shown, `link` as it is copied
+  const toFill = createMemo<Partial<{url: string, link: string, username: string, also: JSX.Element}>>(() => {
     if(context.peerId.isUser()) {
       return;
     }
 
     const usernames = getPeerActiveUsernames(context.peer as Chat.channel);
     if(context.isTopic) {
-      let url = OPERAGRAM_PUBLIC_LINK_LABEL;
       const threadId = getServerMessageId(context.threadId);
       const username = usernames[0];
-      if(username) {
-        url += `${username}/${threadId}`;
-      } else {
-        url += `c/${context.peerId.toChatId()}/${threadId}`;
-      }
-
-      return {url};
+      const path = username ? `${username}/${threadId}` : `c/${context.peerId.toChatId()}/${threadId}`;
+      return {url: getServerLinkLabel(path), link: getServerLink(path)};
     }
 
     if(usernames.length) {
       return {
-        url: OPERAGRAM_PUBLIC_LINK_LABEL + usernames[0],
+        url: getServerLinkLabel(usernames[0]),
+        link: getServerLink(usernames[0]),
         username: usernames[0],
         also: getUsernamesAlso(context.peerId, context.peer as Chat.channel, usernames)
       };
     }
 
+    // * the server's own invite link, on its own host (an OwpenGram server's is not on t.me): as it came, shown
+    // * without the scheme
     const exportedInvite = (context.fullPeer as ChatFull.channelFull)?.exported_invite;
     if(exportedInvite?._ === 'chatInviteExported') {
       return {
-        url: exportedInvite.link.replace(/^https?:\/\//, '')
+        url: exportedInvite.link.replace(/^https?:\/\//i, ''),
+        link: exportedInvite.link
       };
     }
   });
 
   const copyLink = () => {
-    const url = 'https://' + toFill().url;
+    const url = toFill().link;
     copyTextToClipboard(url);
     // Promise.resolve(appProfileManager.getChatFull(this.peerId.toChatId())).then((chatFull) => {
     // copyTextToClipboard(chatFull.exported_invite.link);
@@ -1696,6 +1742,51 @@ PeerProfile.BotVerification = () => {
   );
 };
 
+/**
+ * A managed bot's footer, "Created and managed by @manager.", the manager opening on a click
+ * (tdesktop's `addManagedBotFooter`, Android's `ProfileBotManagedBy`)
+ */
+PeerProfile.ManagedBot = () => {
+  const context = useContext(PeerProfileContext);
+  const {i18n, appImManager, appSidebarRight} = useHotReloadGuard();
+  const managerId = createMemo(() => {
+    const id = (context.fullPeer as UserFull)?.bot_manager_id;
+    return id && +id ? id.toPeerId(false) : undefined;
+  });
+  const manager = usePeer(managerId);
+
+  const content = createMemo(() => {
+    const user = manager() as User.user;
+    if(!user) {
+      return;
+    }
+
+    const username = getPeerActiveUsernames(user)[0];
+    const link = document.createElement('a');
+    link.classList.add('profile-managed-bot-link');
+    link.dir = 'auto';
+    link.append(username ? '@' + username : [user.first_name, user.last_name].filter(Boolean).join(' '));
+    link.addEventListener('click', (e) => {
+      cancelEvent(e);
+      appImManager.setInnerPeer({peerId: user.id.toPeerId(false)});
+      appSidebarRight.toggleSidebar(true);
+    });
+
+    return i18n('Profile.ManagedBot', [link]);
+  });
+
+  return (
+    <Show when={content()}>
+      <div class="profile-bot-verification">
+        <IconTsx icon="bot_filled" />
+        <div class="profile-bot-verification-content text-overflow-wrap">
+          {content()}
+        </div>
+      </div>
+    </Show>
+  );
+};
+
 PeerProfile.UnofficialWarning = () => {
   const context = useContext(PeerProfileContext);
   const {i18n, wrapEmojiText} = useHotReloadGuard();
@@ -2066,6 +2157,7 @@ PeerProfile.MainSection = () => {
     <Show when={!(context.isBotforum && context.threadId)}>
       <PeerProfile.Phone />
       <PeerProfile.Username />
+      <PeerProfile.OwnEmail />
       <PeerProfile.Location />
       <PeerProfile.Bio />
       <PeerProfile.PeerId />

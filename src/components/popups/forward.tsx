@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {ChatRights} from '@appManagers/appChatsManager';
+import {getServerLinkPrefix} from '@helpers/owpengramLink';
 import flatten from '@helpers/array/flatten';
 import rootScope from '@lib/rootScope';
 import {toastNew} from '@components/toast';
@@ -212,7 +213,7 @@ export default async function showForwardPopup(
     const mid = peerIdMids[fromPeerIdStr as any as number][0];
     username ??= await managers.appPeersManager.getPeerUsername(fromPeerId);
     const msgId = getServerMessageId(mid);
-    let url = OPERAGRAM_PUBLIC_LINK_PREFIX;
+    let url = getServerLinkPrefix();
     if(username) {
       url += username + '/' + msgId;
       if(videoTimestamp !== undefined) {

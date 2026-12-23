@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import pause from '@helpers/schedulers/pause';
+import {getServerLink} from '@helpers/owpengramLink';
 
 /**
  * Builds a Telegram-styled QR canvas for `data` using the supplied palette.
@@ -100,10 +101,10 @@ export async function paintQrCode(options: PaintQrOptions) {
 }
 
 /**
- * Builds the public username link encoded in a user's QR code (the
- * "My QR code" popup). Kept beside `paintQrCode` so the QR callers share one
- * place for the link shape.
+ * Builds the public `<username>` link encoded in a user's QR code (the
+ * "My QR code" popup): the server's (`oprag://<host>/<username>`, or t.me's).
+ * Kept beside `paintQrCode` so the QR callers share one place for the link shape.
  */
 export function buildTelegramUserQrUrl(username: string) {
-  return `${OPERAGRAM_PUBLIC_LINK_PREFIX}${username}`;
+  return getServerLink(username);
 }

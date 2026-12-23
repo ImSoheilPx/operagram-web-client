@@ -21,6 +21,7 @@ interface ImportMetaEnv {
   readonly VITE_OPERAGRAM_SERVER?: string;
   readonly VITE_OPERAGRAM_EMBEDDED?: string;
   readonly VITE_OPERAGRAM_RSA_MODULUS?: string;
+  readonly VITE_OPERAGRAM_RELEASE?: string;
   // injected via `define` by vite.preview.config.ts; absent in every other build
   readonly VITE_PREVIEW?: boolean;
   // injected via `define` by vite.preview.config.ts when start-preview.sh is

@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_LABEL} from '@config/operagram';
 import {Component, createSignal} from 'solid-js';
+import {getServerLinkPrefix} from '@helpers/owpengramLink';
 import {copyTextToClipboard} from '@helpers/clipboard';
 import {wrapSolidComponent} from '@helpers/solid/wrapSolidComponent';
 import {Chat, ChatFull, ExportedChatInvite} from '@layer';
@@ -142,7 +143,8 @@ const ChatType: Component = () => {
     const inputWrapper = document.createElement('div');
     inputWrapper.classList.add('input-wrapper');
 
-    const placeholder = OPERAGRAM_PUBLIC_LINK_LABEL;
+    // * the server's link: `oprag://<host>/`, or `t.me/`
+    const placeholder = getServerLinkPrefix(false);
 
     let changedPrivacy: boolean, changedJoinToSend: boolean, changedJoinRequest: boolean;
     onChange = () => {

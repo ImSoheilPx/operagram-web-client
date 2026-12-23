@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import type {MyDocument} from '@appManagers/appDocsManager';
+import {getServerLinkPrefix} from '@helpers/owpengramLink';
 import type Chat from '@components/chat/chat';
 import IS_TOUCH_SUPPORTED from '@environment/touchSupport';
 import Modes from '@config/modes';
@@ -2335,7 +2336,7 @@ export default class ChatContextMenu {
     const isDiscussionFromChannel = !!(threadMessage?.fwd_from?.channel_post && threadMessage.fwd_from.saved_from_msg_id);
     const username = await this.managers.appPeersManager.getPeerUsername(isDiscussionFromChannel ? threadMessage.fromId : peerId);
     const msgId = getServerMessageId(mid);
-    let url = OPERAGRAM_PUBLIC_LINK_PREFIX;
+    let url = getServerLinkPrefix();
     if(username) {
       url += username;
       if(isDiscussionFromChannel) url += `/${getServerMessageId(threadMessage.fwd_from.channel_post)}?comment=${msgId}`;

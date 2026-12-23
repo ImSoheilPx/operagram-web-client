@@ -33,7 +33,9 @@ export interface MTAppConfig {
   premium_purchase_blocked?:                 boolean;
   /** operagram-server: logging in with an email address instead of a phone number. */
   email_signup_enabled?:                     boolean,
-  /** operagram-server: allow login with email for existing accounts. */
+  /** owpengram-server: the email this account signs in with; sent to the account itself only. */
+  owpengram_login_email?:                    string,
+  /** owpengram-server: allow login with email for existing accounts. */
   login_email_enabled?:                      boolean,
   /** operagram-server: require login email setup before signing in. */
   login_email_require_setup?:                boolean,
@@ -157,6 +159,7 @@ export interface MTAppConfig {
   need_age_video_verification?:              boolean;
   verify_age_min?:                           number;
   verify_age_bot_username?:                  string;
+  bot_allowed_suffixes?:                     string[];
   verify_age_country?:                       string;
   ton_usd_rate?:                             number;
   ton_topup_url?:                            string;

@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import fieldSectionStyles from '@/scss/modulePartials/fieldSectionCaption.module.scss';
+import {getServerLink} from '@helpers/owpengramLink';
 import {IconTsx} from '@components/iconTsx';
 import Scrollable from '@components/scrollable2';
 import {Skeleton} from '@components/skeleton';
@@ -447,7 +448,7 @@ const useShareTone = ({tone}: UseShareToneArgs) => {
 
         if(preparedPaymentResult === PaidMessagesInterceptor.PaymentRejectedSymbol) throw new Error();
 
-        const link = OPERAGRAM_PUBLIC_LINK_PREFIX + 'addstyle/' + tone.slug;
+        const link = getServerLink('addstyle/' + tone.slug);
         managers.appMessagesManager.sendText({
           peerId: peer.peerId,
           threadId: peer.threadId,

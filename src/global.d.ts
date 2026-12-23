@@ -172,6 +172,7 @@ declare global {
     | 'FILE_REFERENCE_EXPIRED'
     | 'SESSION_REVOKED'
     | 'AUTH_KEY_DUPLICATED'
+    | 'ENCRYPTED_MESSAGE_INVALID'
     | 'SESSION_PASSWORD_NEEDED'
     | 'CONNECTION_NOT_INITED'
     | 'ERROR_EMPTY'
@@ -262,6 +263,8 @@ declare global {
     | 'GROUPCALL_JOIN_MISSING'
     | `SLOWMODE_WAIT_${number}`
     | 'BALANCE_TOO_LOW'
+    // OwpenGram: a bot or a channel is paid only with bought Stars, and they are short
+    | 'STARS_PAID_ONLY'
     | 'FORM_EXPIRED'
     | `FLOOD_PREMIUM_WAIT_${number}`
     | 'STORY_ID_TOO_MANY'

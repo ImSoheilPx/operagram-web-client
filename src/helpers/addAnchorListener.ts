@@ -37,6 +37,7 @@ type InternalLinkAnchorType =
   | 'chats'
   | 'addstyle'
   | 'contact'
+  | 'newbot'
   | 'proxy'
   | 'socks'
   | 'unknownDeepLink'
@@ -45,6 +46,7 @@ type InternalLinkAnchorType =
   | 'openTonAddress'
   | 'ton-connect'
   | 'tonconnect'
+  | 'owpgLink'
 ;
 
 export const UNSAFE_ANCHOR_LINK_TYPES: Set<InternalLinkAnchorType> = new Set([

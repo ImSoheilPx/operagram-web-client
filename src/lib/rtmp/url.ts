@@ -1,5 +1,5 @@
 import {IS_SAFARI} from '@environment/userAgent';
-import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
+import {getServerLink} from '@helpers/owpengramLink';
 import {Chat, InputGroupCall} from '@layer';
 import {getCurrentAccount} from '@lib/accounts/getCurrentAccount';
 
@@ -17,8 +17,8 @@ export function getRtmpShareUrl(chat: Chat) {
 
   if(chat.username || chat.usernames?.length) {
     const username = chat.username || chat.usernames[0];
-    return `${OPERAGRAM_PUBLIC_LINK_PREFIX}${username}?livestream`;
+    return getServerLink(`${username}?livestream`);
   }
 
-  return `${OPERAGRAM_PUBLIC_LINK_PREFIX}c/${chat.id}?livestream`;
+  return getServerLink(`c/${chat.id}?livestream`);
 }

@@ -1,5 +1,6 @@
 import {OPERAGRAM_PUBLIC_LINK_PREFIX} from '@config/operagram';
 import PopupElement, {createPopup} from '@components/popups/indexTsx';
+import {getServerLink} from '@helpers/owpengramLink';
 import {copyTextToClipboard} from '@helpers/clipboard';
 import {formatFullSentTime} from '@helpers/date';
 import {renderImageFromUrlPromise} from '@helpers/dom/renderImageFromUrl';
@@ -288,6 +289,26 @@ export default function showStarsPayPopup(options: StarsPayOptions): StarsPayHan
         result = 'cancelled';
         setPaying(false);
         finishPayment();
+      } else if(type === 'STARS_PAID_ONLY') {
+        // * OwpenGram: the whole balance covers the price, but the server takes only bought Stars from a bot
+        // * or a channel — a retry cannot help, so the payer is sent to buy Stars and pays again by hand
+        (err as ApiError).handled = true;
+        result = 'cancelled';
+        setPaying(false);
+        toastNew({langPackKey: 'Stars.PaidOnly'});
+        if(popupClosed) {
+          finishPayment();
+          return;
+        }
+
+        hotReloadGuard.showStarsPopup({
+          // no "need N Stars" title: what is short is the bought part, which the balance does not show
+          onTopup: () => {
+            managers.appPaymentsManager.getStarsStatus(true).catch(() => {});
+          },
+          purpose,
+          spendPurposePeerId: peerId
+        });
       } else {
         failPayment(err as ApiError);
       }
@@ -354,7 +375,7 @@ export default function showStarsPayPopup(options: StarsPayOptions): StarsPayHan
         const mid = transaction.giveaway_post_id || transaction.msg_id;
         if(!peerId || !mid) return;
         const serverMsgId = getServerMessageId(mid);
-        return peerId.isUser() ? undefined : `${OPERAGRAM_PUBLIC_LINK_PREFIX}c/${peerId.toChatId()}/${serverMsgId}`;
+        return peerId.isUser() ? undefined : getServerLink(`c/${peerId.toChatId()}/${serverMsgId}`);
       })()
     ]);
 

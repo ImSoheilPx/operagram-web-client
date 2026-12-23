@@ -16,6 +16,7 @@ import rootScope from '@lib/rootScope';
 import Chat, {ChatSearchKeys} from '@components/chat/chat';
 import {ChatType} from '@components/chat/chatType';
 import showNewMediaPopup, {canSendNewMedia, getCurrentNewMediaPopup} from '@components/popups/newMedia';
+import showLimitPopup from '@components/popups/limit';
 import MarkupTooltip from '@components/chat/markupTooltip';
 import IS_TOUCH_SUPPORTED from '@environment/touchSupport';
 import SetTransition from '@components/singleTransition';
@@ -176,6 +177,7 @@ import {copyTextToClipboard} from '@helpers/clipboard';
 import showDatePickerPopup from '@components/popups/datePicker';
 import noop from '@helpers/noop';
 import {registerHotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
+import {applyServerConfigLinkHost} from '@helpers/owpengramLink';
 
 export type ChatSavedPosition = {
   /**
@@ -620,6 +622,18 @@ export class AppImManager extends EventListenerBase<{
           }
         });
       }
+    });
+
+    // * an upload the size check before the send let through, refused for the limit: the message it was for is gone,
+    // * so the limit box says why — once for the files of one send, which are refused one after another
+    let isFileTooBigShown = false;
+    rootScope.addEventListener('file_upload_too_big', ({fileSize}) => {
+      if(isFileTooBigShown) return;
+      isFileTooBigShown = true;
+      const onClose = () => {
+        isFileTooBigShown = false;
+      };
+      showLimitPopup('uploadFileParts', undefined, {fileSize, onClose}).catch(onClose);
     });
 
     rootScope.addEventListener('ephemeral_send_error', ({retryId}) => {
@@ -1584,12 +1598,17 @@ export class AppImManager extends EventListenerBase<{
   private handleAutologinDomains() {
     let appConfig: MTAppConfig, config: Config.config;
     rootScope.addEventListener('app_config', (_appConfig) => appConfig = _appConfig);
-    rootScope.addEventListener('config', (_config) => config = _config);
+    // * the config also names the server's link host, for the links the page builds (@helpers/owpengramLink)
+    const onConfig = (_config: Config.config) => {
+      config = _config;
+      applyServerConfigLinkHost(_config);
+    };
+    rootScope.addEventListener('config', onConfig);
     // * the autologin token and the domains are the account's own
     const loadConfigs = () => {
       appConfig = config = undefined;
       this.managers.apiManager.getAppConfig().then((_appConfig) => appConfig = _appConfig);
-      this.managers.apiManager.getConfig().then((_config) => config = _config);
+      this.managers.apiManager.getConfig().then(onConfig);
     };
     loadConfigs();
     rootScope.addEventListener('account_switched', loadConfigs);

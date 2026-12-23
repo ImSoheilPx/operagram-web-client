@@ -23,7 +23,7 @@ import {IS_APPLE, IS_MOBILE_SAFARI} from '@environment/userAgent';
 import appNavigationController, {NavigationItem} from '@components/appNavigationController';
 import findUpClassName from '@helpers/dom/findUpClassName';
 import findUpTag from '@helpers/dom/findUpTag';
-import App from '@config/app';
+import App, {getAppVersionWithRelease} from '@config/app';
 import {OPERAGRAM_REPO_URL} from '@config/operagram';
 import {getProductName} from '@lib/operagram/identity';
 import Modes from '@config/modes';
@@ -68,6 +68,8 @@ import createBadge from '@helpers/createBadge';
 import {MyDocument} from '@appManagers/appDocsManager';
 import getAttachMenuBotIcon from '@appManagers/utils/attachMenuBots/getAttachMenuBotIcon';
 import wrapEmojiText from '@lib/richTextProcessor/wrapEmojiText';
+import setInnerHTML from '@helpers/dom/setInnerHTML';
+import generateTitleIcons from '@components/generateTitleIcons';
 import wrapUrl from '@lib/richTextProcessor/wrapUrl';
 import flatten from '@helpers/array/flatten';
 import {AttachMenuBot, EmojiStatus, User} from '@layer';
@@ -818,6 +820,8 @@ export class AppSidebarLeft extends SidebarSlider {
 
     const filteredButtons = menuButtons.filter(Boolean);
     const filteredButtonsSliced = filteredButtons.slice();
+    // * the emoji statuses next to the accounts' names live while the menu they were made for does
+    const accountsMiddlewareHelper = this.middlewareHelper.get().create();
     const buttonMenuToggle = ButtonMenuToggle({
       direction: 'bottom-right',
       buttons: filteredButtons,
@@ -865,6 +869,31 @@ export class AppSidebarLeft extends SidebarSlider {
           return wrapEmojiText(name);
         }
 
+        // * the name with the badges the chat list gives it: verified, premium or emoji status, scam / fake
+        const accountsMiddleware = accountsMiddlewareHelper.get().create().get();
+        async function wrapAccountTitle(user: User.user, peerId: PeerId, isCurrent: boolean) {
+          const title = document.createElement('span');
+          title.classList.add('peer-title', 'with-icons');
+          const inner = document.createElement('span');
+          inner.classList.add('peer-title-inner');
+          setInnerHTML(inner, wrapUserName(user || peerId));
+          title.append(inner);
+          if(!user) {
+            return title;
+          }
+
+          const {elements} = await generateTitleIcons({
+            peerId,
+            // * another account's emoji status is a document of its own session, which the shown
+            // * account's managers may not reach: it shows the plain premium star instead
+            peer: isCurrent ? user : {...user, emoji_status: undefined},
+            noBotVerifiedIcon: true,
+            wrapOptions: {middleware: accountsMiddleware}
+          });
+          title.append(...elements);
+          return title;
+        }
+
         const targetIdx = buttons.findIndex((btn) => btn.id === 'settings');
         buttons[targetIdx].separator = !!attachMenuBotsButtons.length;
         buttons.splice(targetIdx, 0, ...attachMenuBotsButtons);
@@ -884,7 +913,7 @@ export class AppSidebarLeft extends SidebarSlider {
                 peerId: rootScope.myId.toPeerId(),
                 active: true
               },
-              regularText: wrapUserName(user),
+              regularText: await wrapAccountTitle(user, rootScope.myId.toPeerId(), true),
               onClick: () => {
                 closeTabsBefore(() => {
                   this.createTab(AppSettingsTab).open();
@@ -897,8 +926,7 @@ export class AppSidebarLeft extends SidebarSlider {
             const peerId = accountData.userId?.toPeerId();
             const user = await otherManagers.appUsersManager.getSelf();
 
-            const content = document.createElement('span');
-            content.append(wrapUserName(user || peerId));
+            const content = await wrapAccountTitle(user, peerId, false);
 
             if(notificationsCount[accountNumber]) {
               const badge = createBadge('span', 20, 'primary');
@@ -937,6 +965,9 @@ export class AppSidebarLeft extends SidebarSlider {
       onClose: () => {
         moreSubmenu.onClose();
         newSubmenu.onClose();
+      },
+      onCloseAfter: () => {
+        accountsMiddlewareHelper.clean();
       },
       noIcon: true
     });
@@ -1019,20 +1050,15 @@ export class AppSidebarLeft extends SidebarSlider {
       separator: App.isMainDomain,
       verify: () => App.isMainDomain
     }, {
-      icon: 'help',
-      text: 'TelegramFeatures',
-      onClick: () => {
-        const url = I18n.format('TelegramFeaturesUrl', true);
-        appImManager.openUrl(url);
-      },
-      separator: !App.isMainDomain
-    }, {
+      // * OwpenGram: no "Telegram Features" (Telegram's tips channel), as Android and iOS hide it on
+      // * accounts that are not Telegram's; bugs go to the fork's GitHub issues, not bugs.telegram.org
       icon: 'bug',
       text: 'ReportBug',
+      separator: !App.isMainDomain,
       onClick: () => {
         const a = document.createElement('a');
         setBlankToAnchor(a);
-        a.href = 'https://bugs.telegram.org/?tag_ids=40&sort=time';
+        a.href = 'https://github.com/ImSoheilPx/operagram-web-client/issues';
         document.body.append(a);
         a.click();
         setTimeout(() => {
@@ -2025,7 +2051,7 @@ function getVersionLink() {
   });
   const t = document.createElement('span');
   t.classList.add('btn-menu-footer-text');
-  t.textContent = `${getProductName()} Web ${App.suffix} ${App.version} (${App.build})`;
+  t.textContent = `${getProductName()} Web ${App.suffix} ${getAppVersionWithRelease()} (${App.build})`;
   btnMenuFooter.append(t);
 
   return btnMenuFooter;

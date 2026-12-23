@@ -31,6 +31,7 @@ import ChatRecording from '@components/chat/recording/chatRecording';
 import {ButtonMenuItemOptions, ButtonMenuItemOptionsVerifiable, ButtonMenuSync} from '@components/buttonMenu';
 import emoticonsDropdown, {EmoticonsDropdown} from '@components/emoticonsDropdown';
 import showNewMediaPopup, {getCurrentNewMediaPopup} from '@components/popups/newMedia';
+import {dropTooLargeFiles} from '@components/popups/limit';
 import {toast, toastNew} from '@components/toast';
 import {
   MessageEntity,
@@ -328,6 +329,8 @@ export default class ChatInput {
         return {
           isCurrent,
           authorize: async(files, asFile) => {
+            // * a file above the upload limit holds the whole insert back, as a missing right does
+            if(dropTooLargeFiles(files).length !== files.length) return false;
             const rights = [...new Set(files.map(file => getRichMessageMediaRequiredRight(getFileMimeType(file), file.name, asFile)))];
             const allowed = await Promise.all(rights.map(right => this.chat.canSend(right)));
             if(!isCurrent()) return false;
@@ -1786,10 +1789,10 @@ export default class ChatInput {
 
     this.btnSend = this.createButtonIcon();
     this.btnSend.classList.add('btn-circle', 'btn-send', 'animated-button-icon');
-    // * the plane is the Telegram logo, which is not mirrored anywhere else: as a send button it
-    // * flies along the line (`.icon-mirror`), not the clock or the check that take its place
+    // * OwpenGram: a neutral send arrow, not upstream's Telegram-logo plane ('logo'); it points
+    // * along the line, so Icon() mirrors it in RTL by itself (iconsReverse)
     const icons: [Icon, string, string?][] = [
-      ['logo', 'send', 'icon-mirror'],
+      ['send_filled', 'send'],
       ['schedule', 'schedule'],
       ['check', 'edit'],
       ['microphone_filled', 'record'],
