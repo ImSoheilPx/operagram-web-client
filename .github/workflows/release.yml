@@ -5,7 +5,7 @@ on:
       version:
         description: Release tag
         required: true
-        default: v0.1.11
+        default: v0.1.12
       repair_initial_release:
         description: Replace the initial v0.1.0 artifacts during setup
         type: boolean
@@ -84,5 +84,5 @@ jobs:
             gh release upload "$VERSION" release/* --clobber
             gh release edit "$VERSION" --target "$COMMIT"
           else
-            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Improve sign-in recovery, server links, Stars payments, uploads, account badges, and venue sharing.'
+            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Complete the platform update details and refresh the web manifest descriptions.'
           fi
