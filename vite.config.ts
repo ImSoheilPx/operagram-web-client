@@ -70,7 +70,7 @@ if(isDEV) {
 const handlebarsPlugin = handlebars({
   context: {
     title: 'OperaGram Web',
-    description: 'OperaGram is a self-hosted messaging app.'
+    description: 'OperaGram Web: open messenger for your own server or a public one.'
   }
 });
 

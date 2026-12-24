@@ -5,7 +5,7 @@
     "scope_extensions": [{"type": "origin", "origin": "https://operagram.nightwolf.shop"}],
     "start_url": "./",
     "scope": "./",
-    "description": "OperaGram is a self-hosted messaging app.",
+    "description": "OperaGram Web: open messenger for your own server or a public one.",
     "icons": [
         {
             "src": "assets/img/android-chrome-36x36.png?v=oprag1",
