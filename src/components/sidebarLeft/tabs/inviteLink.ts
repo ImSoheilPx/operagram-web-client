@@ -1,3 +1,4 @@
+import {OWPG_PROTOCOL} from '@config/operagram';
 import {copyTextToClipboard} from '@helpers/clipboard';
 import {attachClickEvent} from '@helpers/dom/clickEvent';
 import {setDirection} from '@helpers/dom/setInnerHTML';
@@ -109,8 +110,8 @@ export class InviteLink {
 
   public setUrl(url: string) {
     let s = url;
-    // * an owpg:// link keeps its scheme: without it, it would read as a web page's
-    if(s.includes('//') && !/^owpg:/i.test(s)) {
+    // * an oprag:// link keeps its scheme: without it, it would read as a web page's
+    if(s.includes('//') && !s.toLowerCase().startsWith(OWPG_PROTOCOL)) {
       s = url.split('//').slice(1).join('//');
     }
 

@@ -979,7 +979,7 @@ class ApiUpdatesManager {
             .then((res) => (res.status === 200 && res.ok && res.text()) || Promise.reject())
             .then((text) => {
               const langStr = strs[lang] || strs.en;
-              const pre = `**OwpenGram Web ${langStr} ${newVersion}**\n\n`;
+              const pre = `**OperaGram Web ${langStr} ${newVersion}**\n\n`;
 
               text = pre + text;
 
