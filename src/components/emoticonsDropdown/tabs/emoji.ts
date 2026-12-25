@@ -404,7 +404,13 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
           const customEmojiElement = element.firstElementChild as CustomEmojiElement;
           customEmojiElement.clear(false);
           // const customEmojiElement = CustomEmojiElement.create(document.id);
-          customEmojis.set(customEmojiElement.docId, new Set([customEmojiElement]));
+          // * several cells can show the same document (a status the account wears through more than
+          // * one collectible): all of them join the document's group, so none is left undrawn
+          let set = customEmojis.get(customEmojiElement.docId);
+          if(!set) {
+            customEmojis.set(customEmojiElement.docId, set = new Set());
+          }
+          set.add(customEmojiElement);
           // element.append(customEmojiElement);
           return element;
         }));
@@ -436,7 +442,11 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
 
         const customEmojiElement = element.firstElementChild as CustomEmojiElement;
         customEmojiElement.clear();
-        customEmojis.set(customEmojiElement.docId, new Set([customEmojiElement]));
+        let set = customEmojis.get(customEmojiElement.docId);
+        if(!set) {
+          customEmojis.set(customEmojiElement.docId, set = new Set());
+        }
+        set.add(customEmojiElement);
       });
 
       /* const promise =  */renderer.add({
