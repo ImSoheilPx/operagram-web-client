@@ -8,6 +8,7 @@ import EmojiTab from '@components/emoticonsDropdown/tabs/emoji';
 import Icon, {getIconContent} from '@components/icon';
 import {getOverlayRoot} from '@helpers/appWindow';
 import {getManagersSession, isSessionLeaving} from '@lib/accounts/getCurrentAccount';
+import {clickedCollectible, collectiblePickerItems, type CollectiblePickerItem} from '@helpers/collectibleStatusItems';
 
 const openPickers = new WeakMap<HTMLElement, EmoticonsDropdown>();
 
@@ -27,27 +28,19 @@ export function openEmojiStatusPicker(options: {
   }
 
   // * the account's collectible gifts (unique Star Gifts) wear their model emoji as the status:
-  // * they fill their own Collectibles section and send a collectible input status on click
+  // * they fill their own Collectibles section, one cell per gift, and a click wears that cell's
+  // * own gift - several gifts can share a model document, so the payload travels with the cell
   const collectibleByDocId = new Map<string, EmojiStatus.emojiStatusCollectible>();
   const collectibles = managers.appUsersManager.getCollectibleEmojiStatuses().then(
     (emojiStatuses: AccountEmojiStatuses) => {
-      const statuses: EmojiStatus.emojiStatusCollectible[] = [];
-      if(emojiStatuses._ !== 'account.emojiStatuses') {
-        return statuses;
+      const items = collectiblePickerItems(emojiStatuses);
+      for(const item of items) {
+        collectibleByDocId.set(String(item.docId), item.payload);
       }
 
-      for(const status of emojiStatuses.statuses) {
-        if(status._ !== 'emojiStatusCollectible' || !status.document_id) {
-          continue;
-        }
-
-        collectibleByDocId.set(String(status.document_id), status);
-        statuses.push(status);
-      }
-
-      return statuses;
+      return items;
     },
-    () => [] as EmojiStatus.emojiStatusCollectible[]
+    () => [] as CollectiblePickerItem[]
   );
 
   const emojiTab = new EmojiTab({
@@ -77,13 +70,11 @@ export function openEmojiStatusPicker(options: {
         })
       ];
     },
-    collectibles: () => collectibles.then((statuses) => {
-      return statuses.map((status) => status.document_id as DocId);
-    }),
+    collectibles: () => collectibles,
     onClick: async(emoji) => {
       emoticonsDropdown.toggle(false);
 
-      const collectible = emoji.docId !== undefined ? collectibleByDocId.get(String(emoji.docId)) : undefined;
+      const collectible = clickedCollectible(emoji, collectibleByDocId);
       const noStatus = getIconContent('star') === emoji.emoji;
       let emojiStatus: EmojiStatus;
       if(collectible) {

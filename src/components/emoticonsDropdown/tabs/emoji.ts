@@ -224,7 +224,9 @@ const RECENT_MAX_LENGTH = 32;
 
 type EmojiTabItem = {
   element: HTMLElement,
-  baseEmoji?: string
+  baseEmoji?: string,
+  /** Whatever the section that made the cell attaches to it, e.g. the collectible a gift cell wears */
+  payload?: unknown
 } & ReturnType<typeof getEmojiFromElement>;
 export type EmojiTabCategory = StickersTabCategory<EmojiTabItem, {renderer: CustomEmojiRendererElement}>;
 export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: AppEmoji[], localStickerSet?: {title: LangPackKey, stickers: MyDocument[]}}> {
@@ -243,8 +245,10 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
   };
   private additionalSets: () => Promise<StickerSet.stickerSet[]>;
   private additionalLocalStickerSet: () => Promise<{title: LangPackKey, stickers: MyDocument[]}>;
-  // * a separate Collectibles section of custom emoji (Star Gift model documents) under the main row
-  private collectibles: () => Promise<DocId[]>;
+  // * a separate Collectibles section of custom emoji (Star Gift model documents) under the main row;
+  // * an entry may carry a payload that comes back on its cell's click (gifts sharing a model document
+  // * are distinct cells with distinct payloads)
+  private collectibles: () => Promise<Array<DocId | {docId: DocId, payload?: unknown}>>;
   private onClick: (emoji: EmojiTabItem) => void;
   private activeEmoji: ReturnType<typeof getEmojiFromElement>;
   private activeElements: EmojiTabItem[];
@@ -715,11 +719,15 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
           noMenuTab: true
         });
         this.createEmojiRendererForCategory(category);
-        for(const docId of collectibles) {
+        for(const entry of collectibles) {
+          const {docId, payload} = typeof entry === 'object' && entry !== null ?
+            entry as {docId: DocId, payload?: unknown} :
+            {docId: entry as DocId, payload: undefined};
           this.addEmojiToCategory({
             category,
             emoji: {docId, emoji: ''},
-            batch: true
+            batch: true,
+            payload
           });
         }
 
@@ -1236,7 +1244,8 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
     element?: HTMLElement,
     batch?: boolean,
     prepend?: boolean,
-    active?: boolean
+    active?: boolean,
+    payload?: unknown
   }) {
     const {category, batch, prepend} = options;
     let {emoji} = options;
@@ -1270,7 +1279,8 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
     const item: typeof category['items'][0] = {
       ...(emoji || {emoji: undefined}),
       baseEmoji,
-      element
+      element,
+      payload: options.payload
     };
 
     if(
@@ -1367,10 +1377,14 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
       return;
     }
 
+    const span = findUpClassName(target, 'super-emoji');
+    const item = category?.items.find((categoryItem) => categoryItem.element === span);
+
     if(this.onClick) {
       this.onClick({
         ...emoji,
-        element: findUpClassName(target, 'super-emoji').firstElementChild as HTMLElement
+        payload: item?.payload,
+        element: span?.firstElementChild as HTMLElement
       });
     } else {
       this.emoticonsDropdown.chatInput.onEmojiSelected(emoji, false);
