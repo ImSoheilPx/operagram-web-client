@@ -5,7 +5,7 @@ on:
       version:
         description: Release tag
         required: true
-        default: v0.1.14
+        default: v0.1.15
       repair_initial_release:
         description: Replace the initial v0.1.0 artifacts during setup
         type: boolean
@@ -84,5 +84,5 @@ jobs:
             gh release upload "$VERSION" release/* --clobber
             gh release edit "$VERSION" --target "$COMMIT"
           else
-            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Show the account collectible gifts in the emoji status picker.'
+            gh release create "$VERSION" release/* --target "$COMMIT" --title "OperaGram $VERSION" --notes 'Give collectible gifts their own section in the emoji status picker and apply a worn gift at once.'
           fi

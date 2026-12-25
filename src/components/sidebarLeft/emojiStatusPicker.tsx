@@ -26,28 +26,28 @@ export function openEmojiStatusPicker(options: {
     return;
   }
 
-  // * the account's collectible gifts (unique Star Gifts) wear their model emoji as the status, so
-  // * they show in the grid beside the other status emojis and send a collectible input status
+  // * the account's collectible gifts (unique Star Gifts) wear their model emoji as the status:
+  // * they fill their own Collectibles section and send a collectible input status on click
   const collectibleByDocId = new Map<string, EmojiStatus.emojiStatusCollectible>();
   const collectibles = managers.appUsersManager.getCollectibleEmojiStatuses().then(
     (emojiStatuses: AccountEmojiStatuses) => {
+      const statuses: EmojiStatus.emojiStatusCollectible[] = [];
       if(emojiStatuses._ !== 'account.emojiStatuses') {
-        return [];
+        return statuses;
       }
 
-      const docIds: DocId[] = [];
       for(const status of emojiStatuses.statuses) {
         if(status._ !== 'emojiStatusCollectible' || !status.document_id) {
           continue;
         }
 
         collectibleByDocId.set(String(status.document_id), status);
-        docIds.push(status.document_id as DocId);
+        statuses.push(status);
       }
 
-      return docIds;
+      return statuses;
     },
-    () => [] as DocId[]
+    () => [] as EmojiStatus.emojiStatusCollectible[]
   );
 
   const emojiTab = new EmojiTab({
@@ -68,7 +68,6 @@ export function openEmojiStatusPicker(options: {
 
       return [
         Promise.all([
-          collectibles,
           defaultStatuses,
           managers.appUsersManager.getRecentEmojiStatuses().then(convertEmojiStatuses),
           managers.appUsersManager.getDefaultEmojiStatuses().then(convertEmojiStatuses),
@@ -78,6 +77,9 @@ export function openEmojiStatusPicker(options: {
         })
       ];
     },
+    collectibles: () => collectibles.then((statuses) => {
+      return statuses.map((status) => status.document_id as DocId);
+    }),
     onClick: async(emoji) => {
       emoticonsDropdown.toggle(false);
 
@@ -90,7 +92,9 @@ export function openEmojiStatusPicker(options: {
           collectible_id: collectible.collectible_id
         };
 
+        managers.appUsersManager.updateEmojiStatus(emojiStatus, collectible);
         options.onChosen?.();
+        return;
       } else if(noStatus) {
         emojiStatus = {
           _: 'emojiStatusEmpty'

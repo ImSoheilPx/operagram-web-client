@@ -243,6 +243,8 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
   };
   private additionalSets: () => Promise<StickerSet.stickerSet[]>;
   private additionalLocalStickerSet: () => Promise<{title: LangPackKey, stickers: MyDocument[]}>;
+  // * a separate Collectibles section of custom emoji (Star Gift model documents) under the main row
+  private collectibles: () => Promise<DocId[]>;
   private onClick: (emoji: EmojiTabItem) => void;
   private activeEmoji: ReturnType<typeof getEmojiFromElement>;
   private activeElements: EmojiTabItem[];
@@ -276,6 +278,7 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
     clearRecent?: EmojiTab['clearRecent'],
     additionalSets?: EmojiTab['additionalSets'],
     additionalLocalStickerSet?: EmojiTab['additionalLocalStickerSet'],
+    collectibles?: EmojiTab['collectibles'],
     onClick?: EmojiTab['onClick'],
     noPacks?: EmojiTab['noPacks'],
     packsAfterMainSets?: EmojiTab['packsAfterMainSets'],
@@ -601,8 +604,9 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
       mainSetsResult && Promise.all(Array.isArray(mainSetsResult) ? mainSetsResult : [mainSetsResult]),
       this.additionalSets?.(),
       this.additionalLocalStickerSet?.(),
+      this.collectibles?.(),
       !this.noRegularEmoji && managers.appEmojiManager.getEmojiVariants()
-    ]).then(([_, recent, recentCustom, sets, mainSets, additionalSets, additionalLocalStickerSet, emojiVariants]) => {
+    ]).then(([_, recent, recentCustom, sets, mainSets, additionalSets, additionalLocalStickerSet, collectibles, emojiVariants]) => {
       this.emojiVariants = emojiVariants || {};
       this.applySavedEmojiVariants();
       preloader.remove();
@@ -691,6 +695,33 @@ export default class EmojiTab extends EmoticonsTabC<EmojiTabCategory, {emojis: A
         if(this.noMenu) {
           recentCustomCategory.elements.container.style.paddingBottom = '.5rem';
         }
+      }
+
+      if(collectibles?.length) {
+        const category = this.createLocalCategory({
+          id: 'EmojiPackCollectibles',
+          title: 'StarGiftCategoryCollectibles',
+          styles: this.styles,
+          noMenuTab: true
+        });
+        this.createEmojiRendererForCategory(category);
+        for(const docId of collectibles) {
+          this.addEmojiToCategory({
+            category,
+            emoji: {docId, emoji: ''},
+            batch: true
+          });
+        }
+
+        category.elements.container.classList.remove('hide');
+        category.setCategoryItemsHeight(collectibles.length);
+        this.toggleLocalCategory(category, true);
+        // * right under the status row, above any classic emoji
+        if(recentCustomCategory?.elements.container.parentElement) {
+          recentCustomCategory.elements.container.after(category.elements.container);
+        }
+
+        this._onCategoryVisibility(category, true);
       }
 
       EMOJI_CATEGORIES.forEach(([id]) => {

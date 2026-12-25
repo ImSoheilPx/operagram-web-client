@@ -1620,14 +1620,36 @@ export class AppUsersManager extends AppManager {
     });
   }
 
-  public updateEmojiStatus(emojiStatus: EmojiStatus) {
+  /**
+   * `localEmojiStatus` is what the account shows right away: an input status carries no document to
+   * draw (the collectible input names only the gift), so its resolved `emojiStatusCollectible` is
+   * applied instead - given here, or looked up when the caller has none
+   */
+  public updateEmojiStatus(emojiStatus: EmojiStatus, localEmojiStatus?: EmojiStatus) {
     return this.apiManager.invokeApi('account.updateEmojiStatus', {
       emoji_status: emojiStatus
-    }).then(() => {
+    }).then(async() => {
+      let appliedStatus = localEmojiStatus || emojiStatus;
+      if(!localEmojiStatus && emojiStatus._ === 'inputEmojiStatusCollectible') {
+        try {
+          const collectibleStatuses = await this.getCollectibleEmojiStatuses();
+          if(collectibleStatuses?._ === 'account.emojiStatuses') {
+            const match = collectibleStatuses.statuses.find((status) =>
+              status._ === 'emojiStatusCollectible' &&
+              String(status.collectible_id) === String(emojiStatus.collectible_id));
+            if(match) {
+              appliedStatus = match;
+            }
+          }
+        } catch{
+          // * the status still applies as given; only its preview keeps the gap
+        }
+      }
+
       this.apiUpdatesManager.processLocalUpdate({
         _: 'updateUserEmojiStatus',
         user_id: this.getSelf().id,
-        emoji_status: emojiStatus
+        emoji_status: appliedStatus
       });
     });
   }
