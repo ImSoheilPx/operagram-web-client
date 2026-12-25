@@ -26,6 +26,30 @@ export function openEmojiStatusPicker(options: {
     return;
   }
 
+  // * the account's collectible gifts (unique Star Gifts) wear their model emoji as the status, so
+  // * they show in the grid beside the other status emojis and send a collectible input status
+  const collectibleByDocId = new Map<string, EmojiStatus.emojiStatusCollectible>();
+  const collectibles = managers.appUsersManager.getCollectibleEmojiStatuses().then(
+    (emojiStatuses: AccountEmojiStatuses) => {
+      if(emojiStatuses._ !== 'account.emojiStatuses') {
+        return [];
+      }
+
+      const docIds: DocId[] = [];
+      for(const status of emojiStatuses.statuses) {
+        if(status._ !== 'emojiStatusCollectible' || !status.document_id) {
+          continue;
+        }
+
+        collectibleByDocId.set(String(status.document_id), status);
+        docIds.push(status.document_id as DocId);
+      }
+
+      return docIds;
+    },
+    () => [] as DocId[]
+  );
+
   const emojiTab = new EmojiTab({
     noRegularEmoji: true,
     managers: managers,
@@ -44,6 +68,7 @@ export function openEmojiStatusPicker(options: {
 
       return [
         Promise.all([
+          collectibles,
           defaultStatuses,
           managers.appUsersManager.getRecentEmojiStatuses().then(convertEmojiStatuses),
           managers.appUsersManager.getDefaultEmojiStatuses().then(convertEmojiStatuses),
@@ -56,9 +81,17 @@ export function openEmojiStatusPicker(options: {
     onClick: async(emoji) => {
       emoticonsDropdown.toggle(false);
 
+      const collectible = emoji.docId !== undefined ? collectibleByDocId.get(String(emoji.docId)) : undefined;
       const noStatus = getIconContent('star') === emoji.emoji;
       let emojiStatus: EmojiStatus;
-      if(noStatus) {
+      if(collectible) {
+        emojiStatus = {
+          _: 'inputEmojiStatusCollectible',
+          collectible_id: collectible.collectible_id
+        };
+
+        options.onChosen?.();
+      } else if(noStatus) {
         emojiStatus = {
           _: 'emojiStatusEmpty'
         };

@@ -1646,6 +1646,14 @@ export class AppUsersManager extends AppManager {
     }), () => this.recentEmojiStatuses, () => this.recentEmojiStatuses = undefined);
   }
 
+  /** The collectible gifts this account owns and can wear as its emoji status */
+  public getCollectibleEmojiStatuses() {
+    return this.apiManager.invokeApiSingleProcess({
+      method: 'account.getCollectibleEmojiStatuses',
+      params: {hash: 0}
+    });
+  }
+
   public getRequirementToContact(userId: UserId, onlyCached?: boolean): MaybePromise<RequirementToContact> {
     const user = this.getUser(userId);
     const empty: RequirementToContact = {_: 'requirementToContactEmpty'};
