@@ -10,6 +10,31 @@ import randomize from '@helpers/array/randomize';
 import {AppManager} from '@appManagers/manager';
 
 export class PasswordManager extends AppManager {
+  private extendSalt(state: AccountPassword) {
+    const newAlgo = state.new_algo as PasswordKdfAlgo.passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow;
+    const salt1 = new Uint8Array(newAlgo.salt1.length + 32);
+    randomize(salt1);
+    salt1.set(newAlgo.salt1, 0);
+    newAlgo.salt1 = salt1;
+    return newAlgo;
+  }
+
+  public async registerUsername(name: string, password: string, invite: string) {
+    const state = await this.getState();
+    const {salt1} = this.extendSalt(state);
+    const verifier = await this.cryptoWorker.invokeCrypto('computeSRP', password, state, true) as Uint8Array;
+    if(verifier.length !== 256) throw new Error('Invalid verifier');
+    const payload = new Uint8Array(288);
+    payload.set(salt1.slice(-32));
+    payload.set(verifier, 32);
+    return this.appAccountManager.signUp({
+      phone_number: '@' + name,
+      phone_code_hash: btoa(String.fromCharCode(...payload)) + ':' + invite,
+      first_name: name,
+      last_name: ''
+    });
+  }
+
   public getState(): Promise<AccountPassword> {
     return this.apiManager.invokeApi('account.getPassword');
   }
@@ -44,12 +69,7 @@ export class PasswordManager extends AppManager {
       }
 
       // * https://core.telegram.org/api/srp#setting-a-new-2fa-password, but still there is a mistake, TDesktop passes 'new_algo' everytime
-      const newAlgo = state.new_algo as PasswordKdfAlgo.passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow;
-      const salt1 = new Uint8Array(newAlgo.salt1.length + 32);
-      randomize(salt1);
-      salt1.set(newAlgo.salt1, 0);
-      newAlgo.salt1 = salt1;
-
+      const newAlgo = this.extendSalt(state);
       if(settings.newPassword) {
         newHashPromise = this.cryptoWorker.invokeCrypto('computeSRP', settings.newPassword, state, true) as any;
       } else {

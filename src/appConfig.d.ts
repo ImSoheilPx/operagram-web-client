@@ -32,6 +32,8 @@ export interface MTAppConfig {
   ringtone_saved_count_max?:                 number;
   premium_purchase_blocked?:                 boolean;
   /** operagram-server: logging in with an email address instead of a phone number. */
+  username_signup_enabled?: boolean,
+  invite_only?: boolean,
   email_signup_enabled?:                     boolean,
   /** owpengram-server: the email this account signs in with; sent to the account itself only. */
   owpengram_login_email?:                    string,

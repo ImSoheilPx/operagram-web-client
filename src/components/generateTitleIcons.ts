@@ -40,6 +40,7 @@ export default async function generateTitleIcons({
 
   if(((peer as Chat.channel).pFlags.fake || (peer as User.user).pFlags.scam) && !noFakeIcon) {
     elements.push(generateFakeIcon((peer as User.user).pFlags.scam));
+    return {elements};
   }
 
   if(!noPremiumIcon && wrapOptions?.middleware) {

@@ -27,6 +27,8 @@ export default class AppGifsManager extends AppManager {
   }
 
   private async onGifsUpdated() {
+    // An in-flight read may predate this update from another session.
+    if(this.gifs && !Array.isArray(this.gifs)) await this.gifs.catch((): undefined => undefined);
     const gifs = await this.getGifs(true);
     this.rootScope.dispatchEvent('gifs_updated', {gifs});
   }

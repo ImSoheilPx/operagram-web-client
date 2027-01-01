@@ -143,6 +143,54 @@ export default function SignInCard(_props: {spec: Spec}) {
   // server's app config says email sign-up is on (and the person has not chosen
   // the phone fallback) it is replaced by the email form. Nothing is remembered
   // between visits -- what the server says now is what counts.
+  const [usernameMode, setUsernameMode] = createSignal(false);
+  const [legacy, setLegacy] = createSignal(false);
+  const [inviteOnly, setInviteOnly] = createSignal(false);
+  const [inviteStep, setInviteStep] = createSignal(false);
+  const [invalid, setInvalid] = createSignal(false);
+  const credentials = () => usernameMode() && !legacy();
+  let username: HTMLInputElement;
+  let password: HTMLInputElement;
+  let invitation: HTMLInputElement;
+
+  async function submitCredentials(create: boolean) {
+    if(submitting() || cancelled) return;
+    const name = username.value.trim().replace(/^@/, '');
+    const secret = password.value;
+    if(!/^[a-z][a-z0-9_]{4,31}$/i.test(name) || !secret || (create && secret.length < 8)) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    if(create && inviteOnly() && !inviteStep()) {
+      setInviteStep(true);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      if(create) {
+        const response = await managers.passwordManager.registerUsername(name, secret, invitation?.value.trim() || '');
+        if(response._ !== 'auth.authorization') throw new Error();
+        await managers.apiManager.setUser(response.user);
+      } else {
+        try {
+          await managers.appAccountManager.signIn({phone_number: '@' + name, phone_code_hash: ''});
+          throw new Error();
+        } catch(error) {
+          if((error as {type?: string})?.type !== 'SESSION_PASSWORD_NEEDED') throw error;
+        }
+        const state = await managers.passwordManager.getState();
+        const result = await managers.passwordManager.check(secret, state);
+        if(result._ !== 'auth.authorization') throw new Error();
+      }
+      if(!cancelled) toIm();
+    } catch{
+      setInvalid(true);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   const [emailSignup, setEmailSignup] = createSignal(false);
   const [loginEmailEnabled, setLoginEmailEnabled] = createSignal(false);
   const [emailMode, setEmailMode] = createSignal(false);
@@ -346,6 +394,12 @@ export default function SignInCard(_props: {spec: Spec}) {
 
       // TELESRV_EMAIL_SIGNUP_ENABLE: the server has no SMS, an email address is
       // how one logs in -- so that is what the card asks for
+      if(appConfig.username_signup_enabled) {
+        cancelFocus?.();
+        setInviteOnly(!!appConfig.invite_only);
+        setUsernameMode(true);
+        return;
+      }
       const emailSignupEnabled = !!appConfig.email_signup_enabled;
       setEmailSignup(emailSignupEnabled);
       if(emailSignupEnabled && !isPhoneFallbackChosen()) {
@@ -389,12 +443,21 @@ export default function SignInCard(_props: {spec: Spec}) {
             }
           />
           <MediaHeader.Title tag="h1">{i18n('Login.Title')}</MediaHeader.Title>
-          <MediaHeader.Subtitle class="secondary">{i18n(emailMode() ? 'Login.Email.StartText' : 'Login.StartText')}</MediaHeader.Subtitle>
+          <MediaHeader.Subtitle class="secondary">{i18n(credentials() ? 'Login.UsernameMode' : emailMode() ? 'Login.Email.StartText' : 'Login.StartText')}</MediaHeader.Subtitle>
         </MediaHeader>
       }
       inputWrapper={false}
     >
       <div class="input-wrapper">
+        {credentials() ? <>
+          <label>{i18n('Login.Username')}<input class="input-field-input" ref={username} dir="ltr" autocomplete="username" /></label>
+          <label>{i18n('LoginPassword')}<input class="input-field-input" ref={password} type="password" autocomplete="current-password" /></label>
+          <small>{i18n('Login.NewPassword')}</small>
+          {inviteStep() && <label>{i18n('Login.Invite')}<input class="input-field-input" ref={invitation} dir="ltr" autocomplete="off" /></label>}
+          {invalid() && <div role="alert">{i18n('Login.UsernameError')}</div>}
+          <Button class="btn-primary btn-color-primary" disabled={submitting()} onClick={() => submitCredentials(false)}>{nextContent()}</Button>
+          <Button class="btn-primary btn-secondary primary" disabled={submitting()} onClick={() => submitCredentials(true)} text="Login.Register" />
+        </> : <>
         {emailMode() ? emailField.container : <>
           {countryInputField.container}
           {/* one grid cell with its error line, so that the line takes no gap of the wrapper while empty */}
@@ -410,6 +473,12 @@ export default function SignInCard(_props: {spec: Spec}) {
         >
           {nextContent()}
         </Button>
+        </>}
+        {usernameMode() && <Button class="btn-primary btn-secondary primary" disabled={submitting()} onClick={() => {
+          setInviteStep(false);
+          setInvalid(false);
+          setLegacy(!legacy());
+        }}>{i18n(legacy() ? 'Login.UsernameMode' : 'Login.ExistingPhone')}</Button>}
         {accountNumber === 1 && <LanguageChangeButton />}
       </div>
       {emailAvailable() && (

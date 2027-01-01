@@ -40,6 +40,7 @@ export default function SignQRCard(_props: {spec: Spec}) {
 
   // the other way in is by email on a server with email sign-up, so the button
   // leading there says so
+  const [usernameSignup, setUsernameSignup] = createSignal(false);
   const [emailSignup, setEmailSignup] = createSignal(false);
 
   // Persistent host for the QR canvas (qr-code-styling injects its canvas
@@ -200,7 +201,10 @@ export default function SignQRCard(_props: {spec: Spec}) {
     managers.appStateManager.pushToState('authState', {_: 'authStateSignQr'});
 
     fetchLoginAppConfig(managers).then((appConfig) => {
-      if(!stopped && appConfig) setEmailSignup(!!appConfig.email_signup_enabled);
+      if(!stopped && appConfig) {
+        setUsernameSignup(!!appConfig.username_signup_enabled);
+        setEmailSignup(!!appConfig.email_signup_enabled);
+      }
     });
 
     preloader = putPreloader(stickerHost, true);
@@ -250,7 +254,7 @@ export default function SignQRCard(_props: {spec: Spec}) {
           navigate({name: 'signIn'});
         }}
       >
-        {i18n(emailSignup() ? 'Login.QR.CancelEmail' : 'Login.QR.Cancel')}
+        {i18n(usernameSignup() ? 'Login.UsernameMode' : emailSignup() ? 'Login.QR.CancelEmail' : 'Login.QR.Cancel')}
       </Button>
       {accountNumber === 1 && <LanguageChangeButton />}
       <PasskeyLoginButton />

@@ -463,7 +463,7 @@ export default class MTPNetworker {
       humanReadable: method
     };
 
-    log('call', method, message, params, options);
+    log('call', method, message, method.startsWith('auth.') ? undefined : params, options);
 
     return this.pushMessage(message, options);
   }
