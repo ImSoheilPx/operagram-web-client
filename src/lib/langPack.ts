@@ -173,6 +173,13 @@ namespace I18n {
       if(!langPack) {
         langPack = await loadLocalLangPack();
         langPack = await saveLangPack(langPack, false);
+      } else if(langPack.localVersion !== localVersion) {
+        // Keep translations, but fill gaps in pre-upgrade login dictionaries before rendering.
+        const sign = await import('../langSign');
+        const existing = new Set(langPack.strings.map((item) => item.key));
+        const missing = formatLocalStrings(sign.default).filter((item) => !existing.has(item.key));
+        langPack = {...langPack, strings: [...langPack.strings, ...missing], localVersion};
+        await commonStateStorage.set({langPack});
       }
 
       setLangCode(langPack.lang_code);

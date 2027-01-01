@@ -424,3 +424,14 @@ $corner-button-size: 2.5rem;
   opacity: 0;
   transform: translateX(calc(-24px * var(--reflect)));
 }
+
+.credentialActions {
+  display: grid;
+  text-align: center;
+  gap: .25rem;
+}
+
+.credentialsError {
+  text-align: center;
+  color: var(--danger-color);
+}

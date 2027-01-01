@@ -5,6 +5,7 @@ import confirmationPopup from '@components/confirmationPopup';
 import CountryInputField from '@components/countryInputField';
 import InputField from '@components/inputField';
 import LanguageChangeButton from '@components/languageChangeButton';
+import PasswordInputField from '@components/passwordInputField';
 import PasskeyLoginButton from '@components/passkeyLoginButton';
 import MediaHeader from '@components/mediaHeader';
 import TelInputField from '@components/telInputField';
@@ -149,9 +150,26 @@ export default function SignInCard(_props: {spec: Spec}) {
   const [inviteStep, setInviteStep] = createSignal(false);
   const [invalid, setInvalid] = createSignal(false);
   const credentials = () => usernameMode() && !legacy();
-  let username: HTMLInputElement;
-  let password: HTMLInputElement;
-  let invitation: HTMLInputElement;
+  const userField = new InputField({plainText: true, name: 'username', label: 'Login.Username'});
+  const secretField = new PasswordInputField({name: 'password', label: 'LoginPassword'});
+  const inviteField = new InputField({plainText: true, name: 'invitation', label: 'Login.Invite'});
+  const username = userField.input as HTMLInputElement;
+  const password = secretField.input as HTMLInputElement;
+  const invitation = inviteField.input as HTMLInputElement;
+  username.autocomplete = 'username';
+  username.autocapitalize = 'off';
+  username.spellcheck = false;
+  password.autocomplete = 'current-password';
+  for(const field of [username, password, invitation]) {
+    field.dir = 'ltr';
+    field.addEventListener('input', () => setInvalid(false));
+    field.addEventListener('keydown', (e) => {
+      if(e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if(field === username) password.focus();
+      else submitCredentials(inviteStep());
+    });
+  }
 
   async function submitCredentials(create: boolean) {
     if(submitting() || cancelled) return;
@@ -164,12 +182,13 @@ export default function SignInCard(_props: {spec: Spec}) {
     setInvalid(false);
     if(create && inviteOnly() && !inviteStep()) {
       setInviteStep(true);
+      queueMicrotask(() => invitation.focus());
       return;
     }
     setSubmitting(true);
     try {
       if(create) {
-        const response = await managers.passwordManager.registerUsername(name, secret, invitation?.value.trim() || '');
+        const response = await managers.passwordManager.registerUsername(name, secret, inviteOnly() ? invitation.value.trim() : '');
         if(response._ !== 'auth.authorization') throw new Error();
         await managers.apiManager.setUser(response.user);
       } else {
@@ -398,6 +417,7 @@ export default function SignInCard(_props: {spec: Spec}) {
         cancelFocus?.();
         setInviteOnly(!!appConfig.invite_only);
         setUsernameMode(true);
+        if(!IS_TOUCH_SUPPORTED) cancelFocus = focusWhenSettled(username, () => !cancelled && credentials());
         return;
       }
       const emailSignupEnabled = !!appConfig.email_signup_enabled;
@@ -450,13 +470,23 @@ export default function SignInCard(_props: {spec: Spec}) {
     >
       <div class="input-wrapper">
         {credentials() ? <>
-          <label>{i18n('Login.Username')}<input class="input-field-input" ref={username} dir="ltr" autocomplete="username" /></label>
-          <label>{i18n('LoginPassword')}<input class="input-field-input" ref={password} type="password" autocomplete="current-password" /></label>
-          <small>{i18n('Login.NewPassword')}</small>
-          {inviteStep() && <label>{i18n('Login.Invite')}<input class="input-field-input" ref={invitation} dir="ltr" autocomplete="off" /></label>}
-          {invalid() && <div role="alert">{i18n('Login.UsernameError')}</div>}
-          <Button class="btn-primary btn-color-primary" disabled={submitting()} onClick={() => submitCredentials(false)}>{nextContent()}</Button>
-          <Button class="btn-primary btn-secondary primary" disabled={submitting()} onClick={() => submitCredentials(true)} text="Login.Register" />
+          {userField.container}
+          {secretField.container}
+          {inviteStep() && inviteField.container}
+          {invalid() && <div role="alert" class={styles.credentialsError}>{i18n('Login.UsernameError')}</div>}
+          <Button class="btn-primary btn-color-primary" disabled={submitting()} onClick={() => submitCredentials(inviteStep())}>
+            {inviteStep() ? i18n('Login.Register') : i18n('Login.UsernameSubmit')}
+          </Button>
+          <div class={styles.credentialActions}>
+            <Button class="btn-primary btn-secondary btn-primary-transparent primary" disabled={submitting()} onClick={() => {
+              if(inviteStep()) {
+                setInviteStep(false);
+                setInvalid(false);
+                inviteField.setValueSilently('');
+              } else submitCredentials(true);
+            }}>{i18n(inviteStep() ? 'Login.UsernameSubmit' : 'Login.Register')}</Button>
+            <small class="secondary">{i18n('Login.NewPassword')}</small>
+          </div>
         </> : <>
         {emailMode() ? emailField.container : <>
           {countryInputField.container}
@@ -474,9 +504,11 @@ export default function SignInCard(_props: {spec: Spec}) {
           {nextContent()}
         </Button>
         </>}
-        {usernameMode() && <Button class="btn-primary btn-secondary primary" disabled={submitting()} onClick={() => {
+        {usernameMode() && <Button class="btn-primary btn-secondary btn-primary-transparent primary" disabled={submitting()} onClick={() => {
           setInviteStep(false);
           setInvalid(false);
+          secretField.setValueSilently('');
+          inviteField.setValueSilently('');
           setLegacy(!legacy());
         }}>{i18n(legacy() ? 'Login.UsernameMode' : 'Login.ExistingPhone')}</Button>}
         {accountNumber === 1 && <LanguageChangeButton />}
